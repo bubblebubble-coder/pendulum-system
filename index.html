@@ -110,6 +110,7 @@ nav.tabs a{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 #glm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
 #glm .glb{background:var(--card,#1b1f2a);color:inherit;border:1px solid var(--line);border-radius:14px 14px 0 0;max-width:640px;width:100%;max-height:75vh;overflow:auto;padding:16px 16px 20px;font-size:15px;line-height:1.55}
 @media(min-width:700px){#glm{align-items:center}#glm .glb{border-radius:14px}}
+a.pl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}a.pl:active{color:var(--accent,#00e5ff)}
 </style>
 </head>
 <body>
@@ -663,15 +664,17 @@ function tlHtml(g){
   if(!htDone)L.push(`<div class="ht">${en?'Half-time':'半場'} ${g.ht[0]}-${g.ht[1]}</div>`);
   return `<details class="more"><summary class="small"><b>⏱️ ${en?'Match timeline':'比賽過程'}</b> <span class="xs mute">${en?'goals · assists · cards · subs':'進球 · 助攻 · 紅黃牌 · 換人'} ▾</span></summary><div class="tl">${L.join('')}</div></details>`;
 }
+/* player name -> Sofascore player page (season stats, ratings, heatmap, injuries, transfers) */
+const plink=p=>p[7]?`<a class="pl" href="https://www.sofascore.com/football/player/${encodeURIComponent(p[8]||'player')}/${p[7]}" target="_blank" rel="noopener">${esc(p[0])}</a>`:esc(p[0]);
 function luHtml(g){
   if(!g.lu)return '';
   const en=LANG=='en';
   const rc=r=>r==null?'':`<span class="rt" style="background:${r>=7.5?'#16a34a':r>=6.8?'#65a30d':r>=6.3?'#d97706':'#dc2626'}">${(+r).toFixed(1)}</span>`;
   const subIn={},subOut={};for(const x of g.tl||[])if(x[3]=='s'){subIn[x[5]]=x[0];subOut[x[6]]=x[0];}
   const side=(k,c)=>{const S=g.lu[k];if(!S)return '<div></div>';const xi=S.p.filter(p=>!p[3]),bn=S.p.filter(p=>p[3]&&(p[6]||subIn[p[0]]!=null));
-    const row=p=>`<div class="p"><span class="no">${p[1]??''}</span><span>${esc(p[0])}${p[4]?' (C)':''}${subOut[p[0]]!=null?` <span class="xs" style="color:var(--loss)">▼${subOut[p[0]]}'</span>`:''}${subIn[p[0]]!=null?` <span class="xs" style="color:var(--win)">▲${subIn[p[0]]}'</span>`:''}</span>${rc(p[5])}</div>`;
+    const row=p=>`<div class="p"><span class="no">${p[1]??''}</span><span>${plink(p)}${p[4]?' (C)':''}${subOut[p[0]]!=null?` <span class="xs" style="color:var(--loss)">▼${subOut[p[0]]}'</span>`:''}${subIn[p[0]]!=null?` <span class="xs" style="color:var(--win)">▲${subIn[p[0]]}'</span>`:''}</span>${rc(p[5])}</div>`;
     return `<div><div class="row" style="margin-bottom:4px">${badge(c)}<b>${S.f||''}</b></div>${xi.map(row).join('')}${bn.length?`<div class="xs mute" style="margin-top:4px">${en?'Subs used':'替補上場'}</div>`+bn.map(row).join(''):''}</div>`;};
-  return `<details class="more"><summary class="small"><b>👥 ${en?'Line-ups':'陣容'}</b> <span class="xs mute">${en?'XI · subs · ratings':'首發 · 替補 · 評分'} ▾</span></summary><div class="lu" style="margin-top:6px">${side('H',g.home)}${side('A',g.away)}</div><div class="xs mute" style="margin-top:4px">${en?'Ratings from Sofascore.':'評分來自 Sofascore。'}</div></details>`;
+  return `<details class="more"><summary class="small"><b>👥 ${en?'Line-ups':'陣容'}</b> <span class="xs mute">${en?'XI · subs · ratings':'首發 · 替補 · 評分'} ▾</span></summary><div class="lu" style="margin-top:6px">${side('H',g.home)}${side('A',g.away)}</div><div class="xs mute" style="margin-top:4px">${en?'Ratings from Sofascore. Tap a player for his Sofascore profile.':'評分來自 Sofascore。點球員名字可看他的 Sofascore 資料。'}</div></details>`;
 }
 
 /* ---------- pre-match features ---------- */
