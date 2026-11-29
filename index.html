@@ -274,7 +274,7 @@ function detail(e,g,v,P,rv,pre,bl){
     out+=ctxHtml(e);
     if(pre){let x='';
       for(const s of ['home','away']){const y=pre[s];if(!y)continue;
-        x+=`<div class="inj"><b>${nm(e[s])}</b>：${y.missing.length?y.missing.map(m=>`${esc(m.name)}<span class="mute">(${m.type=='missing'?'缺':'疑'}${m.desc?'·'+esc(trInj(m.desc)):''})</span>`).join('、'):'無傷停'}</div>`;
+        x+=`<div class="inj"><b>${nm(e[s])}</b>：${y.missing.length?y.missing.map(m=>`${mlink(m)}<span class="mute">(${m.type=='missing'?'缺':'疑'}${m.desc?'·'+esc(trInj(m.desc)):''})</span>`).join('、'):'無傷停'}</div>`;
         if(pre.confirmed)x+=`<div class="inj mute">首發 ${y.formation||''}：${y.xi.map(esc).join('、')}</div>`;}
       if(pre.referee)x+=`<div class="inj mute">裁判：${esc(pre.referee)}</div>`;
       out+=sec('🩹',en?'Injuries & line-ups':'傷停／首發',x,false,`${pre.confirmed?'首發已公佈':'首發未公佈'} · 查於 ${stamp(pre.fetched)}`);}
@@ -665,6 +665,7 @@ function tlHtml(g){
   return `<details class="more"><summary class="small"><b>⏱️ ${en?'Match timeline':'比賽過程'}</b> <span class="xs mute">${en?'goals · assists · cards · subs':'進球 · 助攻 · 紅黃牌 · 換人'} ▾</span></summary><div class="tl">${L.join('')}</div></details>`;
 }
 /* player name -> Sofascore player page (season stats, ratings, heatmap, injuries, transfers) */
+const mlink=m=>m.id?plink([m.name,0,0,0,0,0,0,m.id,m.sl]):esc(m.name);
 const plink=p=>p[7]?`<a class="pl" href="https://www.sofascore.com/football/player/${encodeURIComponent(p[8]||'player')}/${p[7]}" target="_blank" rel="noopener">${esc(p[0])}</a>`:esc(p[0]);
 function luHtml(g){
   if(!g.lu)return '';
@@ -694,7 +695,7 @@ function featHtml(e){
   if(ms&&(ms.home||ms.away)){h+=`<div class="small" style="margin-top:6px"><b>${en?'Absence impact':'缺陣影響'}</b> <span class="xs mute">${en?'(≈ number of regular starters missing)':'（約等於缺了幾個全勤主力）'}</span></div>`;
     for(const s of ['home','away']){const x=ms[s];if(!x||!x.list.length)continue;
       const key=x.list.filter(m=>m.tier=='主力'||m.g+m.a>0);
-      h+=`<div class="xs">${nm(e[s])}：<b class="num" style="font-size:14px;${x.impact>=1?'color:var(--loss)':''}">${x.impact}</b> ${x.list.map(m=>`<span style="${m.tier=='主力'?'font-weight:700':''}">${esc(m.name)}</span><span class="mute">(${m.type=='missing'?(en?'out':'缺'):(en?'doubt':'疑')}·${en?TIER[m.tier]||m.tier:m.tier}${m.g||m.a?` · ${m.g}${en?'G':'球'} ${m.a}${en?'A':'助'}`:''})</span>`).join('、')}</div>`;}}
+      h+=`<div class="xs">${nm(e[s])}：<b class="num" style="font-size:14px;${x.impact>=1?'color:var(--loss)':''}">${x.impact}</b> ${x.list.map(m=>`<span style="${m.tier=='主力'?'font-weight:700':''}">${mlink(m)}</span><span class="mute">(${m.type=='missing'?(en?'out':'缺'):(en?'doubt':'疑')}·${en?TIER[m.tier]||m.tier:m.tier}${m.g||m.a?` · ${m.g}${en?'G':'球'} ${m.a}${en?'A':'助'}`:''})</span>`).join('、')}</div>`;}}
   const O=(F.odds||{})[id];
   if(O){const f=x=>{try{const [a,b]=String(x).split('/');return (+a/(+b||1)+1).toFixed(2)}catch(e){return '–'}};
     const first=O.open||(O.hist[0]||[])[1],cur=(O.hist[O.hist.length-1]||[])[1]||first;
