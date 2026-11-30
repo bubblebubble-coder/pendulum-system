@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>英超數據板 2026/27</title>
+<title>靈擺 Pendulum System</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,6 +91,14 @@ details.sub>summary .chev{color:var(--mute);transition:transform .15s}details.su
 .sec2{font-weight:700;margin:12px 0 4px;font-size:14.5px}ul.reasons{font-size:15px}
 details.more>summary{padding:10px 0;font-size:15px;border-top:1px solid var(--line)}
 .empty{padding:24px;text-align:center;color:var(--mute)}
+/* brand */
+:root{--brand:#00a82b}@media (prefers-color-scheme:dark){:root{--brand:#00ff41}}
+header h1.brand{display:flex;align-items:center;gap:9px}
+.bico{width:36px;height:36px;flex:none;display:block}
+.btx{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.bt{font:400 20px/1.1 "Saira Condensed","Noto Sans TC";letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bzh{font-weight:700}.bpe{color:var(--brand);font-weight:700}.bsy{font-weight:500}
+.bsub{font:500 11px/1.3 "Noto Sans TC",sans-serif;color:var(--mute);letter-spacing:3px}
 /* mobile layout */
 header .hrow{flex-wrap:wrap;row-gap:6px}
 header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
@@ -114,7 +122,7 @@ a.pl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}a.
 </style>
 </head>
 <body>
-<header><div class="row hrow"><h1>英超數據板 <span class="num">2026/27</span></h1><span class="sp"></span><span id="lgsw" class="row"></span><button id="lang" class="chip" onclick="setLang(LANG=='zh'?'en':'zh')">中文</button></div><div class="sub" id="upd">載入中…</div></header>
+<header><div class="row hrow"><h1 class="brand"><img class="bico" src="favicon.svg" alt=""><span class="btx"><span class="bt"><span class="bzh">靈擺 </span><b class="bpe">PENDULUM</b><span class="bsy"> SYSTEM</span></span><span class="bsub">追求零敗</span></span></h1><span class="sp"></span><span id="lgsw" class="row"></span><button id="lang" class="chip" onclick="setLang(LANG=='zh'?'en':'zh')">中文</button></div><div class="sub" id="upd">載入中…</div></header>
 <main id="app"></main>
 <nav class="tabs">
  <a href="#week" data-t="week"><b>⚽</b>本週</a>
@@ -167,7 +175,7 @@ function i18n(){
     n.nodeValue=t;}
 }
 function updHeader(){$('#upd').textContent=(LANG=='en'?'Updated: ':'數據更新：')+stamp(D.updated)+(LANG=='en'?' (MYT)':'（馬來西亞時間）')+(D.last_check?(LANG=='en'?' · last check ':' · 最後檢查 ')+stamp(D.last_check):'');$('#lang').textContent=LANG=='en'?'中文':'EN';
-  document.querySelector('header h1').firstChild.nodeValue=LANG=='en'?LGI.en+' Board ':LGI.zh+'數據板 ';document.title=(LANG=='en'?LGI.en+' Board':LGI.zh+'數據板')+' 2026/27';
+  $('.bzh').style.display=LANG=='en'?'none':'';$('.bsub').textContent=LANG=='en'?'ZERO DEFEAT':'追求零敗';document.title=(LANG=='en'?'Pendulum System · '+LGI.en:'靈擺 Pendulum System · '+LGI.zh)+' 2026/27';
   $('#lgsw').innerHTML=Object.entries(LGS).map(([k,v])=>`<a class="chip ${k==LGK?'on':''}" href="${k=='epl'?'./':'?lg='+k}"><img class="lgo" src="logos/${k}.png" alt="">${LANG=='en'?v.short:v.zh}</a>`).join('');
   document.querySelectorAll('nav.tabs a').forEach(a=>{a.lastChild.nodeValue=LANG=='en'?{week:'Week',table:'Table',team:'Teams',rank:'Rankings',acc:'Accuracy',sim:'Sim'}[a.dataset.t]:{week:'本週',table:'積分榜',team:'球隊',rank:'排行',acc:'準確度',sim:'模擬'}[a.dataset.t]});}
 
