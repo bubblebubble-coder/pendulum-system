@@ -2,7 +2,7 @@
 
 [English](README.md) | **中文**
 
-🔗 **網站：https://bubblebubble-coder.github.io/epl-board/**
+🔗 **網站：https://bubblebubble-coder.github.io/pendulum-system/**
 
 2026/27 英超數據網站，適合用手機看，涵蓋全部 20 隊。比賽數據和 AI 賽前預測都會自動更新。
 

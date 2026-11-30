@@ -2,7 +2,7 @@
 
 **English** | [中文](README.zh-Hant.md)
 
-🔗 **Live site: https://bubblebubble-coder.github.io/epl-board/**
+🔗 **Live site: https://bubblebubble-coder.github.io/pendulum-system/**
 
 A mobile-friendly data board for the 2026/27 English Premier League, covering all 20 clubs. The site updates itself automatically with match data and AI-made pre-match predictions.
 
