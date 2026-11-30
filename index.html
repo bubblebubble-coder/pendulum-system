@@ -176,7 +176,7 @@ function i18n(){
 }
 function updHeader(){$('#upd').textContent=(LANG=='en'?'Updated: ':'數據更新：')+stamp(D.updated)+(LANG=='en'?' (MYT)':'（馬來西亞時間）')+(D.last_check?(LANG=='en'?' · last check ':' · 最後檢查 ')+stamp(D.last_check):'');$('#lang').textContent=LANG=='en'?'中文':'EN';
   $('.bzh').style.display=LANG=='en'?'none':'';$('.bsub').textContent=LANG=='en'?'ZERO DEFEAT':'追求零敗';document.title=(LANG=='en'?'Pendulum System · '+LGI.en:'靈擺 Pendulum System · '+LGI.zh)+' 2026/27';
-  $('#lgsw').innerHTML=Object.entries(LGS).map(([k,v])=>`<a class="chip ${k==LGK?'on':''}" href="${k=='epl'?'./':'?lg='+k}"><img class="lgo" src="logos/${k}.png" alt="">${LANG=='en'?v.short:v.zh}</a>`).join('');
+  $('#lgsw').innerHTML=Object.entries(LGS).map(([k,v])=>`<a class="chip ${k==LGK?'on':''}" data-b="${k=='epl'?'./':'?lg='+k}" href="${k=='epl'?'./':'?lg='+k}"><img class="lgo" src="logos/${k}.png" alt="">${LANG=='en'?v.short:v.zh}</a>`).join('');
   document.querySelectorAll('nav.tabs a').forEach(a=>{a.lastChild.nodeValue=LANG=='en'?{week:'Week',table:'Table',team:'Teams',rank:'Rankings',acc:'Accuracy',sim:'Sim'}[a.dataset.t]:{week:'本週',table:'積分榜',team:'球隊',rank:'排行',acc:'準確度',sim:'模擬'}[a.dataset.t]});}
 
 const COL={ARS:'#db0007',MCI:'#6cabdd',CHE:'#034694',LIV:'#c8102e',MUN:'#da291c',TOT:'#132257',AVL:'#670e36',BHA:'#0057b8',BOU:'#b50e12',BRE:'#e30613',COC:'#59cbe8',CRY:'#1b458f',EVE:'#003399',FUL:'#222',HUL:'#f5a12d',IPS:'#3a64a3',LEE:'#ffcd00',NEW:'#241f20',NFO:'#dd0000',SUN:'#eb172b'};
@@ -208,6 +208,9 @@ function route(){
   const h=(location.hash||'#week').slice(1).split('/');
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(h[0]=='m'?'week':h[0])));
   ({week:vWeek,table:vTable,team:vTeam,rank:vRank,acc:vAcc,sim:vSim,m:vM}[h[0]]||vWeek)(h[1]);
+  // league chips keep the current tab (not round/team/match ids, which differ per league)
+  const keepT=['table','team','rank','acc','sim'].includes(h[0])?'#'+h[0]:'';
+  document.querySelectorAll('#lgsw a[data-b]').forEach(a=>a.href=a.dataset.b+keepT);
   window.scrollTo(0,0);
   i18n();
 }
