@@ -552,7 +552,7 @@ let GLO=false;
 function glAll(){const en=LANG=='en',ks=Object.keys(GL).filter(k=>!k.startsWith('acc_'));
   return `<div class="card pad small" style="margin-top:12px"><div onclick="GLO=!GLO;vSim()" style="cursor:pointer"><b>📖 ${en?'Glossary (all terms on this page)':'名詞解釋（本頁所有名詞）'}</b> <span class="mute">${GLO?'▲':'▼'}</span></div>${GLO?ks.map(k=>`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">${glHtml(k)}</div>`).join(''):''}</div>`}
 /* ---------- paper trading ---------- */
-let SIMT='first',CSK='value',H1V='first',SF={from:'',to:'',teams:[],kinds:[],lgs:null,open:false};
+let SIMT='first',CSK='value',H1V='first',SF={from:'',to:'',teams:[],kinds:[],rounds:[],lgs:null,open:false};
 const PA={};  // per-league sim data: {names, paper}; current league comes from D, others from paper-<lg>.json
 const sfL=()=>SF.lgs||[LGK];
 const sfT=v=>v?new Date(v).getTime()/1000:null;
@@ -562,15 +562,19 @@ const phase=b=>H1M.has(b.market)?'h1':(b.ph=='ht'||b.track=='ht')?'ht':'ft';  //
 const tagHt=a=>(a||[]).map(b=>Object.assign({},b,{ph:'ht'}));
 const kKey=b=>phase(b)+'|'+b.market+'|'+String(b.en||'').replace(kNum,'').trim();
 const kLab=(b,en)=>{const l=String((en?b.en:b.zh)||'');return b.market=='OU2.5'?l:l.replace(kNum,'').replace(/\s+/g,' ').trim()};  // 2.5 is a fixed line, keep it in the label
+const rKey=b=>(b.lg||LGK)+':'+b.round;
+const KOE=['Play-off','Round of 16','Quarter-final','Semi-final','Final'];
+const rLab=(lg,r,en)=>LGS[lg]&&LGS[lg].cup&&r>8?((en?KOE:KOZ)[r-9]||(en?'Knockout':'淘汰賽')):(en?'Round '+r:'第'+r+'輪');
 const tKey=b=>[(b.lg||LGK)+':'+b.home,(b.lg||LGK)+':'+b.away];
 const bn=(b,s)=>{const c=s?b.away:b.home;if(b.lg&&b.lg!=LGK){const n=(PA[b.lg]||{}).names||{};return n[c]||c}return nm(c)};
-const sfOk=b=>{const f=sfT(SF.from),t=sfT(SF.to);if(f!=null&&b.start<f)return false;if(t!=null&&b.start>t)return false;if(SF.teams.length&&!tKey(b).some(k=>SF.teams.includes(k)))return false;if(SF.kinds.length&&!SF.kinds.includes(kKey(b)))return false;return true};
-const sfOn=()=>!!(SF.from||SF.to||SF.teams.length||SF.kinds.length||(SF.lgs&&(SF.lgs.length!=1||SF.lgs[0]!=LGK)));
+const sfOk=b=>{const f=sfT(SF.from),t=sfT(SF.to);if(f!=null&&b.start<f)return false;if(t!=null&&b.start>t)return false;if(SF.teams.length&&!tKey(b).some(k=>SF.teams.includes(k)))return false;if(SF.kinds.length&&!SF.kinds.includes(kKey(b)))return false;if(SF.rounds.length&&!SF.rounds.includes(rKey(b)))return false;return true};
+const sfOn=()=>!!(SF.from||SF.to||SF.teams.length||SF.kinds.length||SF.rounds.length||(SF.lgs&&(SF.lgs.length!=1||SF.lgs[0]!=LGK)));
 const sfLoc=ts=>{const d=new Date(ts*1000),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
 function sfDay(v){if(!v){SF.from=SF.to='';}else{const d=new Date(v+'T06:00');SF.from=sfLoc(d/1000);SF.to=sfLoc(d/1000+86400-60);}vSim()}
 function sfTeam(c,on){SF.teams=SF.teams.filter(x=>x!=c);if(on)SF.teams.push(c);vSim()}
+function sfRound(k,on){SF.rounds=SF.rounds.filter(x=>x!=k);if(on)SF.rounds.push(k);vSim()}
 function sfKind(k,on){SF.kinds=SF.kinds.filter(x=>x!=k);if(on)SF.kinds.push(k);vSim()}
-async function sfLg(lg,on){let L=sfL().filter(x=>x!=lg);if(on)L.push(lg);if(!L.length)L=[LGK];SF.lgs=L;
+async function sfLg(lg,on){let L=sfL().filter(x=>x!=lg);if(on)L.push(lg);if(!L.length)L=[LGK];SF.lgs=L;SF.rounds=SF.rounds.filter(k=>L.includes(k.split(':')[0]));
   if(on&&!PA[lg]){try{const r=await fetch('paper-'+lg+'.json?t='+Date.now());PA[lg]=await r.json();}catch(e){PA[lg]={names:{},paper:{}}}}
   vSim()}
 // pool one list (getter on a paper object) across the ticked leagues, tagging each bet with its league
@@ -596,12 +600,14 @@ function sfBox(P0,en){PA[LGK]={names:N,paper:D.paper||{}};
   const multi=sfL().length>1||sfL()[0]!=LGK;
   const tm=[...new Map(all.flatMap(b=>[[tKey(b)[0],bn(b,0)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')],[tKey(b)[1],bn(b,1)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')]])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
   const kd=[...new Map(all.filter(b=>b.market!='cs').map(b=>[kKey(b),kLab(b,en)])).entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const rds=[...new Map(all.filter(b=>b.round!=null).map(b=>[rKey(b),[Object.keys(LGS).indexOf(b.lg),b.round,rLab(b.lg,b.round,en)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')]])).entries()].sort((a,b)=>a[1][0]-b[1][0]||b[1][1]-a[1][1]);
   const days=[...new Set(all.map(b=>sfLoc(b.start-6*3600).slice(0,10)))].sort().reverse();
   const curDay=days.find(d=>SF.from==d+'T06:00'&&SF.to==sfLoc(new Date(d+'T06:00')/1000+86400-60))||'';
   const ck=(on,fn,lab)=>`<label><input type="checkbox" ${on?'checked':''} onchange="${fn}"> ${lab}</label>`;
-  return `<div class="card pad small"><div onclick="SF.open=!SF.open;vSim()" style="cursor:pointer"><b>🔎 ${en?'Filter':'篩選'}</b>${sfOn()?` <span class="tag ai">${en?'on':'已啟用'}</span> <a style="color:var(--acc)" href="javascript:void 0" onclick="event.stopPropagation();SF.from=SF.to='';SF.teams=[];SF.kinds=[];SF.lgs=null;vSim()">${en?'clear':'清除'}</a>`:''} <span class="mute">${SF.open?'▲':'▼'}</span></div>${SF.open?`
+  return `<div class="card pad small"><div onclick="SF.open=!SF.open;vSim()" style="cursor:pointer"><b>🔎 ${en?'Filter':'篩選'}</b>${sfOn()?` <span class="tag ai">${en?'on':'已啟用'}</span> <a style="color:var(--acc)" href="javascript:void 0" onclick="event.stopPropagation();SF.from=SF.to='';SF.teams=[];SF.kinds=[];SF.rounds=[];SF.lgs=null;vSim()">${en?'clear':'清除'}</a>`:''} <span class="mute">${SF.open?'▲':'▼'}</span></div>${SF.open?`
   <div style="margin-top:8px">${en?'Leagues':'聯賽'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${Object.keys(LGS).map(k=>ck(sfL().includes(k),`sfLg('${k}',this.checked)`,en?LGS[k].en:LGS[k].zh)).join('')}</div></div>
   <div style="margin-top:8px">${en?'Pick type (any that has appeared)':'注項（曾出現過的都可選）'}${[['ft','Full-time (pre-match)','全場（賽前下注）'],['h1','1st half (pre-match)','上半場（賽前下注）'],['ht','2nd half (bet at half-time, HT score counts)','下半場（半場時下注，半場比分照算）']].map(([ph,le,lz])=>{const g=kd.filter(([k])=>k.startsWith(ph+'|'));return g.length?`<div class="xs mute" style="margin-top:6px">${en?le:lz}</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px">${g.map(([k,l])=>ck(SF.kinds.includes(k),`sfKind('${k.replace(/'/g,"\\'")}',this.checked)`,esc(l))).join('')}</div>`:''}).join('')}</div>
+  ${rds.length?`<div style="margin-top:8px">${en?'Round (tick one or more)':'第幾輪（可多選）'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${rds.map(([k,x])=>ck(SF.rounds.includes(k),`sfRound('${k}',this.checked)`,esc(x[2]))).join('')}</div></div>`:''}
   <div style="margin-top:8px">${en?'Match day (06:00 to 05:59 next day, so late kick-offs count as the same day)':'比賽日（早上 06:00 至翌日 05:59，凌晨開賽算同一天）'}<br><select onchange="sfDay(this.value)"><option value="">${en?'— any —':'— 不限 —'}</option>${days.map(d=>`<option value="${d}" ${d==curDay?'selected':''}>${d} ${new Date(d+'T12:00').toLocaleDateString(en?'en-GB':'zh-TW',{weekday:'short'})}</option>`).join('')}</select></div>
   <div style="margin-top:8px">${en?'Or custom range (kick-off time)':'或自訂範圍（開賽時間）'}<br>${en?'From':'由'} <input type="datetime-local" value="${SF.from}" onchange="SF.from=this.value;vSim()"> ${en?'to':'至'} <input type="datetime-local" value="${SF.to}" onchange="SF.to=this.value;vSim()"></div>
   <div style="margin-top:8px">${en?'Teams (any match involving a ticked team)':'球隊（包含任一已勾選球隊的比賽）'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${tm.map(([c,l])=>ck(SF.teams.includes(c),`sfTeam('${c.replace(/'/g,"\\'")}',this.checked)`,esc(l))).join('')}</div></div>`:''}</div>`}
