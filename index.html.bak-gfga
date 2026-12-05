@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>靈擺 Pendulum System</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#6b7280;--line:#e5e7eb;--soft:#f0f2f5;--acc:#5b2be0;--win:#16a34a;--draw:#9ca3af;--loss:#dc2626;--warn:#d97706;--h:#2563eb;--a:#e11d48;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f13;--card:#171a20;--ink:#e8eaed;--mute:#9aa1ad;--line:#262a33;--soft:#1e222a;--acc:#9b7bff;--h:#60a5fa;--a:#fb7185;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Noto Sans TC",system-ui,sans-serif;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.num,.sc{font-family:"Saira Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px 6px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font:700 20px "Saira Condensed","Noto Sans TC";letter-spacing:.3px}
+header .sub{color:var(--mute);font-size:12px}
+main{max-width:760px;margin:0 auto;padding:10px 12px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:9;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;text-align:center;padding:8px 0 7px;color:var(--mute);text-decoration:none;font-size:12.5px}
+nav.tabs a b{display:block;font-size:18px;line-height:1.2}
+nav.tabs a.on{color:var(--acc);font-weight:700}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);margin:10px 0;overflow:hidden}
+.pad{padding:12px 14px}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.mute{color:var(--mute)}.small{font-size:14px}.xs{font-size:12.5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+a.chip{text-decoration:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;color:#fff;font:700 10px "Saira Condensed";flex:none}
+.day{margin:16px 2px 4px;font-weight:700;font-size:13px;color:var(--mute)}
+.match .teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0}
+.match .t{color:inherit;text-decoration:none;display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;min-width:0}
+.match .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .t.r{justify-content:flex-end;text-align:right}
+.score{font:700 26px "Saira Condensed";min-width:64px;text-align:center}
+.score small{display:block;font:500 11px "Noto Sans TC";color:var(--mute)}
+.pbar{display:flex;height:22px;border-radius:7px;overflow:hidden;font:600 12px "Saira Condensed";color:#fff}
+.pbar div{display:flex;align-items:center;justify-content:center;min-width:0}
+.pbar .ph{background:var(--h)}.pbar .pd{background:var(--draw)}.pbar .pa{background:var(--a)}
+.kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kv span{background:var(--soft);border-radius:8px;padding:4px 9px;font-size:13.5px}
+.kv b{font-family:"Saira Condensed";font-size:14px;margin-left:3px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.tag.ai{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.tag.live{background:#dc2626;color:#fff}.tag.ft{background:var(--soft);color:var(--mute)}
+.tag.ok{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}
+.tag.bad{background:color-mix(in srgb,var(--loss) 14%,transparent);color:var(--loss)}
+.headline{margin-top:8px;font-size:15.5px}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+.more{margin-top:6px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--mute);font-weight:500}
+.cmp td{font-family:"Saira Condensed";font-size:16px}
+ul.reasons{margin:6px 0;padding-left:18px}ul.reasons li{margin:3px 0}
+.hist{border-left:2px solid var(--line);margin:6px 0 0 4px;padding-left:10px}
+.hist div{margin:5px 0;font-size:13.5px}
+.inj{font-size:14px;margin:4px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--mute);font-size:11px;padding:6px 3px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line);font-family:"Saira Condensed";font-size:15px}
+.tbl td.tn{text-align:left;font-family:"Noto Sans TC";font-size:13px;font-weight:500}
+.tbl tr.zone-cl td:first-child{box-shadow:inset 3px 0 var(--h)}.tbl tr.zone-ko td:first-child{box-shadow:inset 3px 0 var(--win)}.tbl tr.zone-po td:first-child{box-shadow:inset 3px 0 #f59e0b}.tbl tr.zone-rel td:first-child{box-shadow:inset 3px 0 var(--loss)}
+.dots{display:inline-flex;gap:2px}.dots i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.W{background:var(--win)}.D{background:var(--draw)}.L{background:var(--loss)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--soft);border-radius:10px;padding:8px 9px}
+.tile .l{font-size:11px;color:var(--mute)}.tile .v{font:700 20px "Saira Condensed"}.tile .v small{font-size:12px;color:var(--mute);font-weight:500;margin-left:3px}
+.tile .rk{font-size:11px;color:var(--mute)}
+.gl{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.gl:last-child{border-bottom:0}
+.res{width:22px;height:22px;border-radius:6px;color:#fff;font:700 12px "Saira Condensed";display:flex;align-items:center;justify-content:center}
+.bars .b{display:grid;grid-template-columns:22px 92px 1fr 44px;gap:6px;align-items:center;margin:5px 0;font-size:13px}
+.bars .tr{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.bars .hl{font-weight:700;color:var(--acc)}
+.big{font:700 32px "Saira Condensed"}
+.note{font-size:12px;color:var(--mute);margin:14px 4px}
+.sec{font-weight:700;margin:14px 2px 2px;font-size:15px}
+.tl{margin:6px 0;font-size:14px}.tl .ev{display:grid;grid-template-columns:1fr 46px 1fr;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dashed var(--line)}
+.tl .ev:last-child{border-bottom:0}.tl .m{text-align:center;font:600 13px "Saira Condensed";color:var(--mute)}.tl .h{text-align:right}.tl .ht{text-align:center;font-size:11px;color:var(--mute);padding:4px 0;background:var(--soft);border-radius:6px;margin:4px 0}
+.ic{display:inline-block;width:10px;height:13px;border-radius:2px;vertical-align:-2px}.ic.y{background:#facc15}.ic.r{background:#dc2626}.ic.yr{background:linear-gradient(90deg,#facc15 50%,#dc2626 50%)}
+.lu{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13.5px}.lu .p{display:flex;gap:5px;align-items:center;padding:2px 0}.lu .no{width:20px;text-align:right;color:var(--mute);font-family:"Saira Condensed"}.lu .rt{margin-left:auto;font:600 12px "Saira Condensed";padding:0 4px;border-radius:4px;color:#fff}
+details.sub{border-top:1px solid var(--line)}details.sub>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;font-size:15px}
+details.sub>summary .chev{color:var(--mute);transition:transform .15s}details.sub[open]>summary .chev{transform:rotate(180deg)}.subb{padding:0 0 12px}
+.sec2{font-weight:700;margin:12px 0 4px;font-size:14.5px}ul.reasons{font-size:15px}
+details.more>summary{padding:10px 0;font-size:15px;border-top:1px solid var(--line)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+/* brand */
+:root{--brand:#00a82b}@media (prefers-color-scheme:dark){:root{--brand:#00ff41}}
+header h1.brand{display:flex;align-items:center;gap:9px}
+.bico{width:36px;height:36px;flex:none;display:block}
+.btx{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.bt{font:400 20px/1.1 "Saira Condensed","Noto Sans TC";letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bzh{font-weight:700}.bpe{color:var(--brand);font-weight:700}.bsy{font-weight:500}
+.bsub{font:500 11px/1.3 "Noto Sans TC",sans-serif;color:var(--mute);letter-spacing:3px}
+/* mobile layout */
+header .hrow{flex-wrap:wrap;row-gap:6px}
+header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+header .hrow .sp{display:none}
+#lgsw{gap:4px;order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#lgsw::-webkit-scrollbar{display:none}
+#lgsw .chip{flex:1 0 auto;text-align:center}
+#lang{flex:none}
+@media (min-width:700px){#lgsw{order:0;flex:0 1 auto}#lgsw .chip{flex:none}header .hrow .sp{display:block}}
+nav.tabs a{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10.5px,3.1vw,12.5px)}
+
+.tbl,.cmp{max-width:100%}
+.lgo{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:4px;background:#fff;border-radius:50%;padding:2px}
+.badge.crest{background:#fff;padding:2px;border-radius:50%}.badge.crest img{width:100%;height:100%;object-fit:contain}
+.qm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font-size:10.5px;font-weight:700;line-height:1;cursor:pointer;margin-left:4px;vertical-align:middle;flex:none;user-select:none}
+.qm:active{background:var(--acc);color:#fff}
+.chip.on .qm{border-color:#fff;color:#fff}
+#glm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+#glm .glb{background:var(--card,#1b1f2a);color:inherit;border:1px solid var(--line);border-radius:14px 14px 0 0;max-width:640px;width:100%;max-height:75vh;overflow:auto;padding:16px 16px 20px;font-size:15px;line-height:1.55}
+@media(min-width:700px){#glm{align-items:center}#glm .glb{border-radius:14px}}
+a.pl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}a.pl:active{color:var(--accent,#00e5ff)}
+</style>
+</head>
+<body>
+<header><div class="row hrow"><h1 class="brand"><img class="bico" src="favicon.svg" alt=""><span class="btx"><span class="bt"><span class="bzh">靈擺 </span><b class="bpe">PENDULUM</b><span class="bsy"> SYSTEM</span></span><span class="bsub">追求零敗</span></span></h1><span class="sp"></span><span id="lgsw" class="row"></span><button id="lang" class="chip" onclick="setLang(LANG=='zh'?'en':'zh')">中文</button></div><div class="sub" id="upd">載入中…</div></header>
+<main id="app"></main>
+<nav class="tabs">
+ <a href="#week" data-t="week"><b>⚽</b>本週</a>
+ <a href="#table" data-t="table"><b>🏆</b>積分榜</a>
+ <a href="#team" data-t="team"><b>👕</b>球隊</a>
+ <a href="#rank" data-t="rank"><b>📊</b>排行</a>
+ <a href="#acc" data-t="acc"><b>🎯</b>準確度</a>
+ <a href="#sim" data-t="sim"><b>🧪</b>模擬</a>
+</nav>
+<script>
+let LANG='en';try{LANG=localStorage.getItem('lang')=='zh'?'zh':'en'}catch(e){}document.documentElement.lang=LANG=='en'?'en':'zh-Hant';
+const LGS={epl:{file:'data.json',zh:'英超',en:'Premier League',flag:'🏴',short:'EPL'},laliga:{file:'data-laliga.json',zh:'西甲',en:'LaLiga',flag:'🇪🇸',short:'LaLiga'},seriea:{file:'data-seriea.json',zh:'意甲',en:'Serie A',flag:'🇮🇹',short:'Serie A'},ucl:{file:'data-ucl.json',zh:'歐冠',en:'Champions League',flag:'⭐',short:'UCL',cup:1}};
+const KOZ=['淘汰附加賽','16強','8強','4強','決賽'];
+const RN=r=>LGI.cup&&r>8?(KOZ[r-9]||'淘汰賽'):'第'+r+'輪';
+const LGK=LGS[new URLSearchParams(location.search).get('lg')]?new URLSearchParams(location.search).get('lg'):'epl',LGI=LGS[LGK];
+const EN_TEAM={ARS:'Arsenal',MCI:'Man City',CHE:'Chelsea',LIV:'Liverpool',MUN:'Man United',TOT:'Tottenham',AVL:'Aston Villa',BHA:'Brighton',BOU:'Bournemouth',BRE:'Brentford',COC:'Coventry',CRY:'Crystal Palace',EVE:'Everton',FUL:'Fulham',HUL:'Hull City',IPS:'Ipswich',LEE:'Leeds',NEW:'Newcastle',NFO:"Nott'm Forest",SUN:'Sunderland'};
+const F=(o,k)=>{const e=o[k+'_en'];return LANG=='en'&&e&&(Array.isArray(e)?e.length:1)?e:o[k]};
+function setLang(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l=='en'?'en':'zh-Hant';if(D)updHeader();route();}
+const RX=[[/第\s*(\d+)\s*輪/g,'Round $1'],[/第\s*(\d+)\s*位/g,'#$1'],[/AI 第(\d+)版/g,'AI v$1'],[/第(\d+)版/g,'v$1'],[/(\d+)勝(\d+)[和平](\d+)負/g,'$1W $2D $3L'],
+ [/入(\d+) 失(\d+)/g,'GF $1 · GA $2'],[/(\d+) 分(?!鐘)/g,'$1 pts'],[/(\d+) 場 · 已完場 (\d+)/g,'$1 matches · $2 finished'],[/已完場 (\d+) 場的 AI 最後一版預測/g,'Final AI prediction for $1 finished matches'],
+ [/主(\d+)\/[和平](\d+)\/客(\d+)/g,'H$1/D$2/A$3'],[/主(\d+)% [和平](\d+)% 客(\d+)%/g,'H$1% D$2% A$3%'],[/角([\d.]+)→/g,'Corners $1→'],
+ [/半場形勢：主領先 (\d+)% · 平局 (\d+)% · 客領先 (\d+)%/g,'Half-time: home ahead $1% · level $2% · away ahead $3%'],[/^主 vs /,'H vs '],[/^客 vs /,'A vs '],
+ [/每場平均 · /g,'Per match · '],[/半場 (\d+)-(\d+)/g,'HT $1-$2'],[/預測 (\d+-\d+)/g,'Pred. $1']];
+const PH=[['綠線：前八名直接進16強 · 黃線：9-24名打淘汰附加賽 · 紅線：25名起出局。點球隊看詳情。','Green: top 8 go straight to the last 16 · Amber: 9th-24th play the knockout play-off · Red: 25th and below are out. Tap a team for details.'],[' 次回合',' 2nd leg'],[' 首回合',' 1st leg'],['淘汰附加賽','KO play-off'],['16強','Round of 16'],['8強','Quarter-finals'],['4強','Semi-finals'],['決賽','Final'],['聯賽階段','League phase '],['爭前八（直接進16強）','Top-8 race (direct to last 16)'],['爭附加賽席位','Play-off spot race'],['出局邊緣','Elimination danger'],['基本出局','All but out'],['已穩進附加賽','Play-off spot secure'],['所有預測只供參考，單場波動很大，不構成投注建議。時間為馬來西亞時間。AI 預測於本週第一場開賽前 1 小時發佈，之後每 12 小時及每場賽前 1 小時、30 分鐘檢查，有新資訊才修正；賽前 30 分鐘後如賠率大幅變動或首發有變，會再檢查一次。',"Predictions are for reference only, not betting advice. Times are Malaysia time (UTC+8). AI predictions are published 1 hour before the round's first match, then rechecked every 12 hours and 60 and 30 minutes before each kickoff; they change only when new information appears. After T-30, a big odds swing or line-up change triggers one more check."],
+ ['還沒有完場的 AI 預測。第一批預測完場後，這裏會統計命中率。','No finished matches with AI predictions yet. Hit rates will appear here once the first predicted matches finish.'],
+ ['藍線：前四（歐冠資格）· 紅線：降級區。點球隊看詳情。','Blue: top 4 (Champions League) · Red: relegation zone. Tap a team for details.'],
+ ['AI 預測未出（將於本週第一場開賽前 1 小時發佈）· 統計基準 ',"AI prediction pending (published 1h before the round's first match) · Baseline "],
+ ['統計基準（賠率＋本季數據）：','Baseline (odds + season data): '],['；只用本季數據：','; season data only: '],
+ ['（括號為 20 隊排名）','(rank of 20)'],['（馬來西亞時間）',' (MYT)'],['比賽結果（新→舊）','Results (newest first)'],['：已檢查，維持預測',': checked, no change'],
+ ['半場領先/平/落後','HT lead/level/behind'],['大小2.5命中','O/U 2.5 hit'],['上半角球誤差','1H corners error'],['全場角球誤差','FT corners error'],['黃牌誤差','Yellows error'],['犯規誤差','Fouls error'],
+ ['比分在前三','Score in top 3'],['比分全中','Exact score'],['勝負命中','Result hit'],['勝負中','Result ✓'],['勝負錯','Result ✗'],['本季每場平均','Per-match averages'],
+ ['傷停／首發','Injuries / lineup'],['首發已公佈','XI confirmed'],['首發未公佈','XI not confirmed'],['預測紀錄','Prediction history'],['本版改動：','Changes: '],['下次注意：','Next time: '],
+ ['數據更新：','Updated: '],['最後檢查','last check'],['點擊看詳情 ▾','Details ▾'],['尚未預測','Not predicted'],
+ ['上半被角球','1H corners against'],['上半進球','1H goals'],['上半失球','1H conceded'],['上半犯規','1H fouls'],['上半角球','1H corners'],['上半黃牌','1H yellows'],
+ ['全場犯規','FT fouls'],['全場角球','FT corners'],['全場黃牌','FT yellows'],['雙方進球','BTTS'],['被角球','Corners against'],['被犯規','Fouled'],['xG / 被xG','xG / xGA'],
+ ['AI 預測','AI pred.'],['AI 分析','AI analysis'],['AI 覆盤','AI review'],['無傷停','No absentees'],['無進球','No goals'],['進球：','Goals: '],['(烏龍)','(OG)'],['(點球)','(pen)'],
+ ['本週首次','first'],['12小時檢查','12h check'],['賽前1小時','T-60min'],['賽前30分鐘','T-30min'],['手動更新','manual'],['賽前突發','late change'],['舊版模型','legacy'],['舊模型','legacy'],
+ ['下一場','Next match'],['控球%','Poss %'],['控球','Poss'],['射門','Shots'],['射正','On target'],['越位','Offsides'],['紅牌','Reds'],
+ ['裁判：','Referee: '],['裁判','Referee'],['查於','checked'],['首發','XI'],['半場','HT'],['完場','FT'],['進行中','LIVE'],['延期','Postponed'],['主勝','Home'],['客勝','Away'],['大2.5','O2.5'],
+ ['角球','Corners'],['黃牌','Yellows'],['犯規','Fouls'],['進球','Goals'],['失球','Conceded'],['信心','Conf.'],['比分','Score'],['實際','Actual'],['近況','Form'],['得失','GD'],['球隊','Team']];
+const EXACT={'平':'Draw','和':'Draw','賽':'P','勝':'W','負':'L','分':'Pts','#':'#'};
+function i18n(){
+  if(LANG!='en')return;
+  const w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){let t=n.nodeValue;if(!/[\u4e00-\u9fff]/.test(t))continue;
+    const tt=t.trim();if(EXACT[tt]){n.nodeValue=t.replace(tt,((tt=='和'||tt=='平')&&n.parentNode.closest('.tbl'))?'D':EXACT[tt]);continue;}
+    for(const [r,e] of RX)t=t.replace(r,e);
+    for(const [z,e] of PH)if(t.includes(z))t=t.split(z).join(e);
+    t=t.replace(/\(缺/g,'(out').replace(/\(疑/g,'(doubt');
+    n.nodeValue=t;}
+}
+function updHeader(){$('#upd').textContent=(LANG=='en'?'Updated: ':'數據更新：')+stamp(D.updated)+(LANG=='en'?' (MYT)':'（馬來西亞時間）')+(D.last_check?(LANG=='en'?' · last check ':' · 最後檢查 ')+stamp(D.last_check):'');$('#lang').textContent=LANG=='en'?'中文':'EN';
+  $('.bzh').style.display=LANG=='en'?'none':'';$('.bsub').textContent=LANG=='en'?'ZERO DEFEAT':'追求零敗';document.title=(LANG=='en'?'Pendulum System · '+LGI.en:'靈擺 Pendulum System · '+LGI.zh)+' 2026/27';
+  $('#lgsw').innerHTML=Object.entries(LGS).map(([k,v])=>`<a class="chip ${k==LGK?'on':''}" data-b="${k=='epl'?'./':'?lg='+k}" href="${k=='epl'?'./':'?lg='+k}"><img class="lgo" src="logos/${k}.png" alt="">${LANG=='en'?v.short:v.zh}</a>`).join('');
+  document.querySelectorAll('nav.tabs a').forEach(a=>{a.lastChild.nodeValue=LANG=='en'?{week:'Week',table:'Table',team:'Teams',rank:'Rankings',acc:'Accuracy',sim:'Sim'}[a.dataset.t]:{week:'本週',table:'積分榜',team:'球隊',rank:'排行',acc:'準確度',sim:'模擬'}[a.dataset.t]});}
+
+const COL={ARS:'#db0007',MCI:'#6cabdd',CHE:'#034694',LIV:'#c8102e',MUN:'#da291c',TOT:'#132257',AVL:'#670e36',BHA:'#0057b8',BOU:'#b50e12',BRE:'#e30613',COC:'#59cbe8',CRY:'#1b458f',EVE:'#003399',FUL:'#222',HUL:'#f5a12d',IPS:'#3a64a3',LEE:'#ffcd00',NEW:'#241f20',NFO:'#dd0000',SUN:'#eb172b'};
+Object.assign(COL,LGK=='laliga'?{BAR:'#a50044',RMA:'#febe10',ATM:'#cb3524',BET:'#0bb363',RSO:'#0067b1',SEV:'#d71920',ATH:'#ee2523',VIL:'#ffe667',CEL:'#8ac3ee',ALA:'#0761af',RAY:'#e53027',GET:'#005999',COR:'#1a5bab',ESP:'#007fc8',OSA:'#d91a21',SAN:'#00843d',ELC:'#05642c',LEV:'#b4053f',VAL:'#ee3524',MCF:'#3d7ac1'}:LGK=='ucl'?{ARS:'#db0007',MCI:'#6cabdd',LIV:'#c8102e',MUN:'#da291c',AVL:'#670e36',RMA:'#febe10',BAR:'#a50044',ATM:'#cb3524',BET:'#0bb363',VIL:'#ffe667',INT:'#1a57cc',NAP:'#008cea',ASR:'#990000',COM:'#09436b',FCB:'#dc052d',BVB:'#fde100',RBL:'#dd0741',VFB:'#e32219',PSG:'#004170',LIL:'#e01e13',RCL:'#fff200',FCP:'#00428c',SCP:'#008057',PSV:'#ed1c24',FEY:'#d6001c',BRU:'#0066b3',GAL:'#a90432',FEN:'#163962',SHA:'#f58220',AEK:'#ffd500',BG:'#ffd200',SLA:'#d6001c',SLO:'#2a5ca8',LASK:'#111',VIK:'#003c7e',SBH:'#e60012'}:LGK=='seriea'?{INT:'#1a57cc',ACM:'#cc0000',JUV:'#1a1a1a',NAP:'#008cea',ASR:'#990000',LAZ:'#64b6e1',ATA:'#1e3a8a',FIO:'#542baa',BOL:'#003366',TOR:'#6d1b1d',COM:'#09436b',GEN:'#8b1a1a',CAG:'#a31d2b',LEC:'#f6ea00',PAR:'#ffd200',SAS:'#006600',MON:'#d71742',VEN:'#ed7d01',UDI:'#3a3a3a',FRO:'#ffe600'}:{});
+const DARKTXT=LGK=='ucl'?{RMA:1,VIL:1,BVB:1,RCL:1,AEK:1,BG:1,MCI:1}:LGK=='laliga'?{RMA:1,VIL:1,CEL:1}:LGK=='ucl'?{ARS:'#db0007',MCI:'#6cabdd',LIV:'#c8102e',MUN:'#da291c',AVL:'#670e36',RMA:'#febe10',BAR:'#a50044',ATM:'#cb3524',BET:'#0bb363',VIL:'#ffe667',INT:'#1a57cc',NAP:'#008cea',ASR:'#990000',COM:'#09436b',FCB:'#dc052d',BVB:'#fde100',RBL:'#dd0741',VFB:'#e32219',PSG:'#004170',LIL:'#e01e13',RCL:'#fff200',FCP:'#00428c',SCP:'#008057',PSV:'#ed1c24',FEY:'#d6001c',BRU:'#0066b3',GAL:'#a90432',FEN:'#163962',SHA:'#f58220',AEK:'#ffd500',BG:'#ffd200',SLA:'#d6001c',SLO:'#2a5ca8',LASK:'#111',VIK:'#003c7e',SBH:'#e60012'}:LGK=='seriea'?{LAZ:1,LEC:1,PAR:1,FRO:1}:{LEE:1,HUL:1,COC:1,MCI:1};
+const MODE={late:'賽前突發',legacy:'舊版模型',round:'本週首次',check:'12小時檢查',pre60:'賽前1小時',pre30:'賽前30分鐘',manual:'手動更新'};
+let D,N,app=document.getElementById('app'),wk=null,rkKey='g',tmSel=null;
+const $=s=>document.querySelector(s);
+const tz='Asia/Kuala_Lumpur';
+const fmt=(ts,o)=>new Intl.DateTimeFormat(LANG=='en'?'en-GB':'zh-Hant',Object.assign({timeZone:tz},o)).format(new Date(ts*1000));
+const hm=ts=>fmt(ts,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const hm12=ts=>new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ts*1000));  // '11:00 PM' in both languages
+const md=ts=>fmt(ts,{month:'numeric',day:'numeric'});
+const dayLbl=ts=>fmt(ts,{month:'long',day:'numeric',weekday:'short'});
+const stamp=ts=>md(ts)+' '+hm(ts);
+const nm=c=>N[c]||EN_TEAM[c]||c;
+const badge=c=>(D&&D.crest&&D.crest[c])?`<span class="badge crest"><img src="logos/teams/${D.crest[c]}.png" alt="${c}" loading="lazy"></span>`:`<span class="badge" style="background:${COL[c]||'#666'};${DARKTXT[c]?'color:#111':''}">${c}</span>`;
+const f1=x=>x==null?'–':(+x).toFixed(1);
+const sum=a=>a&&a[0]!=null?(+a[0])+(+a[1]):null;
+const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+async function load(){
+  const r=await fetch(LGI.file+'?t='+Date.now());D=await r.json();N=D.names;
+  updHeader();
+  route();
+}
+window.addEventListener('hashchange',route);
+function route(){
+  const h=(location.hash||'#week').slice(1).split('/');
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(h[0]=='m'?'week':h[0])));
+  ({week:vWeek,table:vTable,team:vTeam,rank:vRank,acc:vAcc,sim:vSim,m:vM}[h[0]]||vWeek)(h[1]);
+  // league chips keep the current tab (not round/team/match ids, which differ per league)
+  const keepT=['table','team','rank','acc','sim'].includes(h[0])?'#'+h[0]:'';
+  document.querySelectorAll('#lgsw a[data-b]').forEach(a=>a.href=a.dataset.b+keepT);
+  window.scrollTo(0,0);
+  i18n();
+}
+const gameOf=id=>D.games.find(g=>g.id==id);
+const latest=id=>{const p=D.predictions[id];return p&&p.versions.length?p.versions[p.versions.length-1]:null};
+
+/* ---------- match card ---------- */
+function outcome(a,b){return a>b?0:a==b?1:2}
+function matchCard(e,open){
+  const g=gameOf(e.id), v=latest(e.id), P=D.predictions[e.id], rv=D.reviews[e.id], pre=D.pre[e.id], bl=D.baseline[e.id];
+  const live=e.status==='inprogress', fin=e.status==='finished';
+  let st=fin?'<span class="tag ft">完場</span>':live?'<span class="tag live">進行中</span>':e.status==='postponed'?'<span class="tag bad">延期</span>':'';
+  let mid;
+  if(fin||live) mid=`<div class="score">${e.hs??''}-${e.as_??''}${e.hs1!=null?`<small>半場 ${e.hs1}-${e.as1}</small>`:''}</div>`;
+  else mid=`<div class="score" style="font-size:20px">${hm(e.start)}${v?`<small>預測 ${v.score[0]}</small>`:''}</div>`;
+  let hit='';
+  if(fin&&v){const ok=outcome(e.hs,e.as_)==v.p.indexOf(Math.max(...v.p));const ex=v.score.includes(`${e.hs}-${e.as_}`);
+    hit=` <span class="tag ${ok?'ok':'bad'}">${ok?'勝負中':'勝負錯'}</span>`+(v.score[0]==`${e.hs}-${e.as_}`?' <span class="tag ok">比分全中</span>':ex?' <span class="tag ok">比分在前三</span>':'');}
+  const pv=v||null;
+  const pb=pv?`<div class="pbar" style="margin-top:6px"><div class="ph" style="width:${pv.p[0]}%">${Math.round(pv.p[0])}%</div><div class="pd" style="width:${pv.p[1]}%">${Math.round(pv.p[1])}%</div><div class="pa" style="width:${pv.p[2]}%">${Math.round(pv.p[2])}%</div></div>
+   <div class="row xs mute" style="margin-top:2px"><span>主勝</span><span class="sp" style="text-align:center">平</span><span>客勝</span></div>`:'';
+  const kv=pv?`<div class="kv"><span>大2.5<b>${Math.round(pv.over25)}%</b></span><span>雙方進球<b>${Math.round(pv.btts)}%</b></span><span>上半角球<b>${f1(sum(pv.c1))}</b></span><span>全場角球<b>${f1(sum(pv.c))}</b></span><span>黃牌<b>${f1(sum(pv.y))}</b></span>${pv.confidence?`<span>信心<b style="font-family:inherit;font-size:12px">${LANG=='en'?({低:'Low',中:'Med',高:'High'}[pv.confidence]||pv.confidence):pv.confidence}</b></span>`:''}</div>`:
+    (!fin&&!live?`<div class="small mute" style="margin-top:6px">${bl?'AI 預測未出（將於本週第一場開賽前 1 小時發佈）· 統計基準 主'+Math.round(bl.p[0])+'% 平'+Math.round(bl.p[1])+'% 客'+Math.round(bl.p[2])+'%':'尚未預測'}</div>`:'');
+  const RCs=Object.entries((((D.learn||{}).stats||{}).recent)||{}).filter(([k,m])=>m.stable);
+  const BN={g:['FT goals','總進球'],g1:['1H goals','上半進球'],c1:['1H corners','上半角球'],c:['FT corners','全場角球'],f1:['1H fouls','上半犯規'],f:['FT fouls','全場犯規'],y1:['1H yellows','上半黃牌'],y:['FT yellows','全場黃牌']};
+  const bh=pv&&!fin&&RCs.length?`<div class="xs mute" style="margin-top:4px">📏 ${LANG=='en'?'Recent AI bias: ':'近期 AI 偏差：'}${RCs.map(([k,m])=>`${BN[k][LANG=='en'?0:1]} ${LANG=='en'?(m.bias>0?'over by ':'under by '):(m.bias>0?'多估 ':'少估 ')}${Math.abs(m.bias).toFixed(1)}`).join(' · ')}</div>`:'';
+  const ver=pv?`<span class="tag ai">${pv.mode==="legacy"?"舊模型":"AI 第"+pv.n+"版"} · ${stamp(pv.ts)}</span>`:'';
+  const htc=(D.halftime||{})[e.id];
+  const htl=htc&&!fin?`<div class="small" style="margin-top:6px"><span class="tag ai">⏸️ ${LANG=='en'?'HT update':'半場更新'}</span> ${LANG=='en'?'H':'主'}${Math.round(htc.p[0])}/${LANG=='en'?'D':'平'}${Math.round(htc.p[1])}/${LANG=='en'?'A':'客'}${Math.round(htc.p[2])} · ${htc.score[0]}</div>`:'';
+  const head=pv&&pv.headline?`<div class="headline">${esc(F(pv,'headline'))}</div>`:'';
+  const body=detail(e,g,pv,P,rv,pre,bl);
+  return `<div class="card match" id="m${e.id}"><details ${open?'open':''}><summary class="pad">
+   <div class="row small"><span class="mute">${md(e.start)} ${hm(e.start)} · ${RN(e.round)}${e.stage&&e.prevLeg?' 次回合':e.stage&&e.round>8&&e.stage!='Final'?' 首回合':''}</span><span class="sp"></span>${st}${hit}</div>
+   <div class="teams"><a class="t" href="#team/${e.home}" onclick="event.stopPropagation()">${badge(e.home)}<span>${nm(e.home)}</span></a>${mid}<a class="t r" href="#team/${e.away}" onclick="event.stopPropagation()"><span>${nm(e.away)}</span>${badge(e.away)}</a></div>
+   ${pb}${kv}${bh}${htl}${head}<div class="row" style="margin-top:8px">${ver}<span class="sp"></span><span class="xs mute">點擊看詳情 ▾</span></div>
+  </summary><div class="pad" style="padding-top:0">${body}</div></details></div>`;
+}
+function sec(icon,title,body,open,sub){if(!body)return '';return `<details class="sub" ${open?'open':''}><summary><span>${icon} <b>${title}</b>${sub?` <span class="xs mute">${sub}</span>`:''}</span><span class="chev">▾</span></summary><div class="subb">${body}</div></details>`}
+function detail(e,g,v,P,rv,pre,bl){
+  const en=LANG=='en';let out='<div class="more">';
+  // 1. AI prediction
+  let h='';
+  if(v){
+    const rows=[['比分',v.score.slice(0,3).join(' / '),g?`${g.ft[0]}-${g.ft[1]}`:null],['半場',v.ht_score,g?`${g.ht[0]}-${g.ht[1]}`:null],
+      ['上半進球',v.g1?f1(v.g1[0])+' - '+f1(v.g1[1]):'–',g?`${g.ht[0]}-${g.ht[1]}`:null],
+      ['上半角球',pair(v.c1),g&&pair(g.c1,0)],['全場角球',pair(v.c),g&&pair(g.c,0)],['上半犯規',pair(v.f1),g&&pair(g.f1,0)],['全場犯規',pair(v.f),g&&pair(g.f,0)],
+      ['上半黃牌',pair(v.y1),g&&pair(g.y1,0)],['全場黃牌',pair(v.y),g&&pair(g.y,0)]];
+    h+=`<table class="cmp"><tr><th></th><th>AI 預測</th>${g?'<th>實際</th>':''}</tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td>${g?`<td>${r[2]??'–'}</td>`:''}</tr>`).join('')}</table>`;
+    if(v.ht_p)h+=`<div class="small mute" style="margin-top:6px">半場形勢：主領先 ${Math.round(v.ht_p[0])}% · 平局 ${Math.round(v.ht_p[1])}% · 客領先 ${Math.round(v.ht_p[2])}%</div>`;
+    if(v.reasons&&v.reasons.length)h+=`<div class="sec2">AI 分析</div><ul class="reasons">${F(v,'reasons').map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
+    if(v.key_changes)h+=`<div class="small"><b>本版改動：</b>${esc(F(v,'key_changes'))}</div>`;
+    if(bl&&e.status!=='finished')h+=`<div class="xs mute" style="margin-top:8px">統計基準（賠率＋本季數據）：主${Math.round(bl.p[0])}/平${Math.round(bl.p[1])}/客${Math.round(bl.p[2])}；只用本季數據：主${Math.round(bl.model_p[0])}/平${Math.round(bl.model_p[1])}/客${Math.round(bl.model_p[2])}</div>`;
+  } else if(bl&&e.status!=='finished')h+=`<div class="small mute">統計基準（賠率＋本季數據）：主${Math.round(bl.p[0])}/平${Math.round(bl.p[1])}/客${Math.round(bl.p[2])}</div>`;
+  out+=sec('🔮',en?'AI prediction':'AI 預測',h,true,v?stamp(v.ts):'');
+  // 2. half-time
+  const HTc=(D.halftime||{})[e.id];
+  if(HTc){const fh=HTc.first_half||{},pr=x=>x?`${x[0]}-${x[1]}`:'–';
+    out+=sec('⏸️',en?'Half-time AI check':'半場 AI 檢討',`<div class="xs mute">${en?'1st half':'上半場'}：${en?'Poss':'控球'} ${pr(fh.poss)} · xG ${pr(fh.xg)} · ${en?'Shots':'射門'} ${pr(fh.shots)}(${pr(fh.sot)}) · ${en?'Corners':'角球'} ${pr(fh.c)} · ${en?'Fouls':'犯規'} ${pr(fh.f)} · ${en?'Yellows':'黃牌'} ${pr(fh.y)}${fh.r&&(+fh.r[0]||+fh.r[1])?' · '+(en?'Reds':'紅牌')+' '+pr(fh.r):''}</div>
+    <div style="margin-top:4px"><b>${esc(F(HTc,'verdict'))}</b></div><ul class="reasons">${(F(HTc,'points')||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+    <div class="small"><b>${en?'Updated full-time call: ':'更新全場預測：'}</b>${en?'H':'主'}${Math.round(HTc.p[0])}/${en?'D':'平'}${Math.round(HTc.p[1])}/${en?'A':'客'}${Math.round(HTc.p[2])} · ${(HTc.score||[]).join(' / ')} · ${en?'Corners':'角球'} ${f1(sum(HTc.c))} · ${en?'Yellows':'黃牌'} ${f1(sum(HTc.y))} · ${en?'Fouls':'犯規'} ${f1(sum(HTc.f))}</div>
+    ${HTc.headline?`<div class="small mute">${esc(F(HTc,'headline'))}</div>`:''}${HTc.changes?`<div class="small"><b>${en?'Changes: ':'改動：'}</b>${esc(F(HTc,'changes'))}</div>`:''}`,!g,`${en?'HT':'半場'} ${HTc.ht[0]}-${HTc.ht[1]} · ${stamp(HTc.ts)}`);}
+  // 3. review
+  if(rv)out+=sec('📝','AI 覆盤',`<div><b>${esc(F(rv,'verdict'))}</b></div><ul class="reasons">${(F(rv,'points')||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${rv.lesson?`<div class="small mute">下次注意：${esc(F(rv,'lesson'))}</div>`:''}`,true);
+  // 4. match facts
+  if(g){
+    out+=sec('📊',en?'Match stats':'比賽數據',`<div class="small">控球 ${g.poss[0]}%-${g.poss[1]}% · xG ${g.xg[0]}-${g.xg[1]} · 射門 ${g.shots[0]}(${g.sot[0]})-${g.shots[1]}(${g.sot[1]}) · 角球 ${g.c[0]}-${g.c[1]} · 犯規 ${g.f[0]}-${g.f[1]} · 黃牌 ${g.y[0]}-${g.y[1]}${g.referee?' · 裁判 '+esc(g.referee):''}</div>`+(g.goals.length&&!g.tl?`<div class="small" style="margin-top:6px"><b>進球：</b>${g.goals.map(x=>`${x[0]}' ${nm(x[1]=='H'?e.home:e.away)} ${esc(x[3]||'')}`).join('、')}</div>`:''),false);
+    out+=tlHtml(g)+luHtml(g);
+  }
+  // 5. pre-match
+  if(e.status!=='finished'){
+    out+=sec('📋',en?'Form, schedule & odds':'實力、賽程與賠率',featHtml(e),false,en?'Elo · rest · absences · odds':'Elo · 休息 · 缺陣 · 賠率');
+    out+=ctxHtml(e);
+    if(pre){let x='';
+      for(const s of ['home','away']){const y=pre[s];if(!y)continue;
+        x+=`<div class="inj"><b>${nm(e[s])}</b>：${y.missing.length?y.missing.map(m=>`${mlink(m)}<span class="mute">(${m.type=='missing'?'缺':'疑'}${m.desc?'·'+esc(trInj(m.desc)):''})</span>`).join('、'):'無傷停'}</div>`;
+        if(pre.confirmed)x+=`<div class="inj mute">首發 ${y.formation||''}：${y.xi.map(esc).join('、')}</div>`;}
+      if(pre.referee)x+=`<div class="inj mute">裁判：${esc(pre.referee)}</div>`;
+      out+=sec('🩹',en?'Injuries & line-ups':'傷停／首發',x,false,`${pre.confirmed?'首發已公佈':'首發未公佈'} · 查於 ${stamp(pre.fetched)}`);}
+  }
+  // 6. prediction history
+  if(P&&(P.versions.length>1||P.checks.length)){
+    const ev=[...P.versions.map(x=>({ts:x.ts,t:`<b>第${x.n}版</b>（${MODE[x.mode]||x.mode}）主${Math.round(x.p[0])}/平${Math.round(x.p[1])}/客${Math.round(x.p[2])} · ${x.score[0]}`})),
+      ...P.checks.filter(c=>!c.changed).map(c=>({ts:c.ts,t:`<span class="mute">${MODE[c.mode]||c.mode}：已檢查，維持預測</span>`}))].sort((a,b)=>b.ts-a.ts);
+    out+=sec('🕘','預測紀錄','<div class="hist">'+ev.map(x=>`<div><span class="mute num">${stamp(x.ts)}</span> ${x.t}</div>`).join('')+'</div>',false,`${P.versions.length}${en?' versions':' 版'}`);
+  }
+  return out+'</div>';
+}
+function ctxHtml(e){
+  const C=(D.ctx||{}).match||{},x=C[e.id],en=LANG=='en';if(!x)return '';
+  const yr=ts=>new Date(ts*1000).getFullYear(),dt=ts=>fmt(ts,{year:'numeric',month:'numeric',day:'numeric'});
+  let o='';const H=x.h2h||{};
+  if(H.last10&&H.last10.length){
+    const res=r=>{const hw=r[4]>r[5],aw=r[5]>r[4];const pov=e.home;const w=(r[2]==pov&&hw)||(r[3]==pov&&aw),l=(r[2]==pov&&aw)||(r[3]==pov&&hw);return w?'W':l?'L':'D'};
+    o+=`<div class="small">${en?'Results from '+nm(e.home)+"'s view":'以'+nm(e.home)+'角度'}：<span class="dots">${H.last10.map(r=>`<i class="${res(r)}" style="width:10px;height:10px"></i>`).join('')}</span></div>`;
+    o+=`<table class="cmp" style="margin-top:6px">${H.last10.map(r=>`<tr><td class="xs">${dt(r[0])}<div class="xs mute">${comp(r[1])}</div></td><td style="text-align:right;font-family:inherit;font-size:13px">${nm(r[2])}</td><td><b>${r[4]}-${r[5]}</b></td><td style="text-align:left;font-family:inherit;font-size:13px">${nm(r[3])}</td></tr>`).join('')}</table>`;
+    o+=`<div class="small" style="margin-top:6px">🏟️ ${en?`${nm(e.away)}'s last ${LGI.cup?'Champions League':'league'} win away at ${nm(e.home)}: `:`${nm(e.away)}上一次在${LGI.cup?'歐冠':'聯賽'}作客贏${nm(e.home)}：`}<b>${H.last_away_win?yr(H.last_away_win):(en?'none on record':'紀錄內從未')}</b> <span class="xs mute">(${en?(LGI.cup?'UCL':'league')+' meetings at this ground on record':'紀錄內此場地'+(LGI.cup?'歐冠':'聯賽')+'交手'} ${H.league_here_n}${en?'':' 次'}${H.oldest?(en?', since ':'，最早 ')+yr(H.oldest):''})</span></div>`;
+    const ls=H.last_season||[];
+    o+=`<div class="small" style="margin-top:4px">📅 ${en?'Last season':'上賽季'} (${H.prev_season})：${ls.length?ls.map(r=>`${nm(r[2])} ${r[4]}-${r[5]} ${nm(r[3])} <span class="xs mute">${comp(r[1])}</span>`).join('；'):(en?'did not meet':'沒有交手')}</div>`;
+    o+=`<div class="xs mute" style="margin-top:4px">${en?'Head-to-head history carries little predictive weight once current strength and injuries are known.':'計算了目前實力和傷停後，對賽紀錄的預測作用很小，只作參考。'}</div>`;
+  }
+  let b='';
+  const M=x.motivation||{};const tg={'爭冠':'Title race','爭前四（歐冠）':'Top-4 race','護級':'Relegation fight','中游':'Mid-table'};
+  for(const s of ['home','away']){const m=M[s];if(!m)continue;
+    b+=`<div class="small">${badge(e[s])} <b>${nm(e[s])}</b> ${en?'#'+m.pos:'第'+m.pos+'位'} · ${m.pts}${en?' pts':' 分'} · ${m.tags.map(t=>`<span class="tag ai">${en?tg[t]||t:t}</span>`).join(' ')} <span class="xs mute">${m.cup?(en?`${m.gap_8>0?m.gap_8+' behind 8th':'in/at top 8'} · ${m.gap_out} above 25th (out) · ${m.left} left`:`${m.gap_8>0?'落後第8名 '+m.gap_8+' 分':'位於前八或同分'} · 高於第25名（出局線）${m.gap_out} 分 · 尚餘 ${m.left} 場`):en?`${m.gap_top} off top · ${m.gap_safe} above drop · ${m.left} left`:`落後榜首 ${m.gap_top} 分 · 高於降級區 ${m.gap_safe} 分 · 尚餘 ${m.left} 場`}</span></div>`;}
+  const K=M.ko;if(K){b+=`<div class="small">🏆 <b>${en?(K.stage||''):K.stage_zh||K.stage}</b> · ${K.leg==2?(en?'2nd leg':'次回合'):K.leg==1?(en?'1st leg':'首回合'):(en?'one-off final':'單場決賽')}${K.agg?` · ${en?'1st leg':'首回合'} ${nm(K.first.home)} ${K.first.hs}-${K.first.as_} ${nm(K.first.away)} · ${en?'aggregate':'總比分'} <b>${nm(e.home)} ${K.agg[0]}-${K.agg[1]} ${nm(e.away)}</b>`:''}</div><div class="xs mute">${en?'Predictions cover 90 minutes only (no extra time / penalties).':'預測只計90分鐘，不含加時和點球。'}</div>`;}
+  if(M.derby)b+=`<div class="small">🔥 <b>${en?'Derby / rivalry':'德比／宿敵戰'}</b>：${M.derby}</div>`;
+  if(M.home&&M.home.early)b+=`<div class="xs mute">${en?'Early season: table position says little about motivation yet.':'賽季初段，排名對比賽動機的影響還不大。'}</div>`;
+  if(x.managers)b+=`<div class="xs mute" style="margin-top:4px">${en?'Managers':'主帥'}：${esc(x.managers[0]||'?')} vs ${esc(x.managers[1]||'?')}</div>`;
+  const S=(D.ctx||{}).split||{};
+  const row=(c,k)=>{const t=(S[c]||{})[k];if(!t||!t.n)return `<td colspan="5" class="mute">–</td>`;return `<td>${t.w}-${t.d}-${t.l}</td><td>${t.ppg}</td><td>${t.gf}-${t.ga}</td><td>${t.xg}-${t.xga}</td><td>${t.c}</td>`};
+  b+=`<div class="sec2">${en?'Home / away form this season':'本季主客場表現'}</div><div style="overflow-x:auto"><table class="cmp"><tr><th></th><th>${en?'W-D-L':'勝-平-負'}</th><th>${en?'Pts/g':'場均分'}</th><th>${en?'Goals':'進-失'}</th><th>xG</th><th>${en?'Corners':'角球'}</th></tr>
+    <tr><td>${nm(e.home)} ${en?'(home)':'（主場）'}</td>${row(e.home,'home')}</tr><tr><td>${nm(e.away)} ${en?'(away)':'（作客）'}</td>${row(e.away,'away')}</tr></table></div>`;
+  const W=x.weather;
+  if(W){const ic=W.code>=95?'⛈️':W.code>=71&&W.code<80?'🌨️':W.code>=51?'🌧️':W.code>=45?'🌫️':W.code>=2?'☁️':'☀️';
+    const warn=(W.wind>=35||W.gust>=55)?(en?' ⚠️ strong wind':' ⚠️ 強風'):(W.rain>=3?(en?' ⚠️ heavy rain':' ⚠️ 大雨'):'');
+    b+=`<div class="sec2">${en?'Weather at kick-off':'開賽時天氣'}${x.venue?` <span class="xs mute">${esc(x.venue)}</span>`:''}</div><div class="small">${ic} ${en?W.desc_en:W.desc} · ${W.temp}°C · ${en?'rain chance':'降雨機率'} ${W.rain_p??'–'}% (${W.rain}mm) · ${en?'wind':'風速'} ${W.wind} km/h (${en?'gusts':'陣風'} ${W.gust})<b style="color:var(--loss)">${warn}</b></div>`;}
+  return sec('⚔️',en?'Head-to-head':'對賽紀錄',o,false,en?'last 10 · last away win · last season':'最近10場 · 上次客勝 · 上賽季')+sec('🎯',en?'Context: motivation, home/away, weather':'比賽背景：動機、主客場、天氣',b,false);
+}
+function pair(a,dec=1){if(!a||a[0]==null)return '–';return dec?`${f1(a[0])} - ${f1(a[1])} <span class="mute">(${f1(sum(a))})</span>`:`${a[0]}-${a[1]} <span class="mute">(${sum(a)})</span>`}
+const INJ={'Hamstring Injury':'腿筋','Knee Injury':'膝傷','Ankle Injury':'腳踝','Muscle Injury':'肌肉','Back Injury':'背傷','Knock Injury':'碰傷','Calf Injury':'小腿','Groin Injury':'腹股溝','Thigh Injury':'大腿','Foot Injury':'腳傷','Illness':'生病','Unknown':'不明','Suspended':'停賽','red_card_suspension':'紅牌停賽','yellow_card_suspension':'累積黃牌停賽','Cruciate Ligament Injury':'十字韌帶','Achilles Tendon Injury':'跟腱','Shoulder Injury':'肩傷','Head Injury':'頭部','Hip Injury':'髖部','Concussion':'腦震盪','Ineligible':'不符資格','Broken Leg':'斷腿','Toe Injury':'腳趾','Lack of match fitness':'狀態未足'};
+const trInj=s=>LANG=='en'?s:(INJ[s]||s);
+
+/* ---------- week ---------- */
+function curRound(){
+  const now=Date.now()/1000, fx=D.fixtures;
+  const up=fx.filter(e=>e.status!=='finished'&&e.status!=='postponed'&&e.start>now-4*3600).sort((a,b)=>a.start-b.start)[0];
+  return up?up.round:Math.max(...fx.filter(e=>e.status==='finished').map(e=>e.round));
+}
+function vWeek(r){
+  wk=r?+r:(wk||curRound());
+  const rounds=[...new Set(D.fixtures.map(e=>e.round))].sort((a,b)=>a-b);
+  let h=`<div class="chips" id="rch">${rounds.map(x=>`<a class="chip ${x==wk?'on':''}" href="#week/${x}">${RN(x)}</a>`).join('')}</div>`;
+  const ms=D.fixtures.filter(e=>e.round==wk).sort((a,b)=>a.start-b.start);
+  const done=ms.filter(e=>e.status==='finished').length;
+  h+=`<div class="small mute">${LGI.cup?RN(wk)+' ·':'第 '+wk+' 輪 ·'} ${ms.length} 場 · 已完場 ${done}</div>`;
+  let lastDay='';
+  for(const e of ms){const d=dayLbl(e.start);if(d!==lastDay){h+=`<div class="day">${d}</div>`;lastDay=d;}h+=matchCard(e);}
+  h+=`<div class="note">所有預測只供參考，單場波動很大，不構成投注建議。時間為馬來西亞時間。AI 預測於本週第一場開賽前 1 小時發佈，之後每 12 小時及每場賽前 1 小時、30 分鐘檢查，有新資訊才修正；賽前 30 分鐘後如賠率大幅變動或首發有變，會再檢查一次。</div>`;
+  app.innerHTML=h;
+  const on=document.querySelector('#rch .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+/* ---------- table ---------- */
+function formOf(c,n=5){return D.games.filter(g=>g.home==c||g.away==c).slice(-n).map(g=>{const h=g.home==c;const a=h?g.ft[0]:g.ft[1],b=h?g.ft[1]:g.ft[0];return a>b?'W':a==b?'D':'L'})}
+function vTable(){
+  let h=`<div class="card"><table class="tbl"><tr><th>#</th><th style="text-align:left">球隊</th><th>賽</th><th>勝</th><th>平</th><th>負</th><th>得失</th><th>分</th><th>近況</th></tr>`;
+  for(const r of D.standings){const z=LGI.cup?(r.pos<=8?'zone-ko':r.pos<=24?'zone-po':'zone-rel'):r.pos<=4?'zone-cl':r.pos>=18?'zone-rel':'';
+    h+=`<tr class="${z}"><td>${r.pos}</td><td class="tn"><a href="#team/${r.team}" style="color:inherit;text-decoration:none" class="row">${badge(r.team)}${nm(r.team)}</a></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td><td><b>${r.pts}</b></td><td><span class="dots">${formOf(r.team).map(x=>`<i class="${x}"></i>`).join('')}</span></td></tr>`;}
+  app.innerHTML=h+`</table></div><div class="note">${LGI.cup?'綠線：前八名直接進16強 · 黃線：9-24名打淘汰附加賽 · 紅線：25名起出局。點球隊看詳情。':'藍線：前四（歐冠資格）· 紅線：降級區。點球隊看詳情。'}</div>`;
+}
+
+/* ---------- team ---------- */
+const MET=[['g','進球',0],['g','失球',1],['g1','上半進球',0],['g1','上半失球',1],['c','角球',0],['c','被角球',1],['c1','上半角球',0],['c1','上半被角球',1],['f','犯規',0],['f','被犯規',1],['y','黃牌',0],['y1','上半黃牌',0]];
+function per(c,k,s){const t=D.teams[c];if(!t||!t[k][2])return null;return t[k][s]/t[k][2]}
+function rankOf(c,k,s){const v=Object.keys(D.teams).map(x=>[x,per(x,k,s)]).sort((a,b)=>b[1]-a[1]);return v.findIndex(x=>x[0]==c)+1}
+function vTeam(c){
+  c=c||tmSel||'ARS';tmSel=c;
+  const order=D.standings.map(r=>r.team);
+  let h=`<div class="chips" id="tch">${order.map(x=>`<a class="chip ${x==c?'on':''}" href="#team/${x}">${nm(x)}</a>`).join('')}</div>`;
+  const s=D.standings.find(r=>r.team==c)||{};
+  h+=`<div class="card pad"><div class="row">${badge(c)}<div><div style="font-weight:700;font-size:18px">${nm(c)}</div><div class="small mute">第 ${s.pos} 位 · ${s.pts} 分 · ${s.w}勝${s.d}平${s.l}負 · 入${s.gf} 失${s.ga}</div></div><span class="sp"></span><span class="dots">${formOf(c).map(x=>`<i class="${x}" style="width:10px;height:10px"></i>`).join('')}</span></div></div>`;
+  const nx=D.fixtures.filter(e=>(e.home==c||e.away==c)&&e.status!=='finished'&&e.status!=='postponed').sort((a,b)=>a.start-b.start)[0];
+  if(nx){h+=`<div class="sec">下一場</div>`+matchCard(nx,false);}
+  const gs=D.games.filter(g=>g.home==c||g.away==c);
+  const ht=gs.map(g=>{const H=g.home==c;const a=H?g.ht[0]:g.ht[1],b=H?g.ht[1]:g.ht[0];return a>b?'W':a==b?'D':'L'});
+  const cnt=x=>ht.filter(y=>y==x).length;
+  h+=`<div class="sec">本季每場平均 <span class="xs mute">（括號為 20 隊排名）</span></div><div class="card pad"><div class="tiles">`+
+    MET.map(([k,l,s])=>`<div class="tile"><div class="l">${l}</div><div class="v">${f1(per(c,k,s))}<small>#${rankOf(c,k,s)}</small></div></div>`).join('')+
+    `<div class="tile"><div class="l">半場領先/平/落後</div><div class="v" style="font-size:17px">${cnt('W')}/${cnt('D')}/${cnt('L')}</div></div>`+
+    `<div class="tile"><div class="l">Elo</div><div class="v">${((D.feat||{}).elo||{})[c]??'–'}<small>#${Object.values((D.feat||{}).elo||{}).filter(v=>v>((D.feat||{}).elo||{})[c]).length+1}</small></div></div>`+`<div class="tile"><div class="l">控球</div><div class="v">${Math.round(gs.reduce((t,g)=>t+(g.home==c?g.poss[0]:g.poss[1]),0)/Math.max(gs.length,1))}%</div></div>`+
+    `<div class="tile"><div class="l">xG / 被xG</div><div class="v" style="font-size:17px">${f1(gs.reduce((t,g)=>t+(g.home==c?g.xg[0]:g.xg[1]),0)/Math.max(gs.length,1))}/${f1(gs.reduce((t,g)=>t+(g.home==c?g.xg[1]:g.xg[0]),0)/Math.max(gs.length,1))}</div></div>`+
+    `</div></div>`;
+  h+=`<div class="sec">比賽結果（新→舊）</div><div class="card">`;
+  for(const g of [...gs].reverse()){const H=g.home==c,o=H?g.away:g.home,i=H?0:1,j=1-i;const r=g.ft[i]>g.ft[j]?'W':g.ft[i]==g.ft[j]?'D':'L';
+    h+=`<details><summary class="gl"><span class="small mute">${md(g.start)}</span><span>${H?'主':'客'} vs <b>${nm(o)}</b></span><span class="num" style="font-size:17px">${g.ft[i]}-${g.ft[j]} <span class="xs mute">(${g.ht[i]}-${g.ht[j]})</span></span><span class="res ${r}">${LANG=='en'?r:{W:'勝',D:'平',L:'負'}[r]}</span></summary>
+      <div class="pad" style="padding-top:4px"><table class="cmp"><tr><th></th><th>${nm(c)}</th><th>${nm(o)}</th></tr>
+      ${[['上半角球','c1'],['全場角球','c'],['控球%','poss'],['xG','xg'],['射門','shots'],['射正','sot'],['上半犯規','f1'],['犯規','f'],['上半黃牌','y1'],['黃牌','y'],['紅牌','r'],['越位','off']].map(([l,k])=>`<tr><td>${l}</td><td>${g[k][i]??'–'}</td><td>${g[k][j]??'–'}</td></tr>`).join('')}</table>
+      ${g.tl?tlHtml(g)+luHtml(g):`<div class="small" style="margin-top:6px">${g.goals.map(x=>`${x[0]}' ${nm(x[1]=='H'?g.home:g.away)} ${esc(x[3]||'')}`).join('、')||'無進球'}</div>`}</div></details>`;}
+  app.innerHTML=h+'</div>';
+  const on=document.querySelector('#tch .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+/* ---------- rank ---------- */
+function vRank(){
+  const M=[['g',0,'進球'],['g',1,'失球'],['g1',0,'上半進球'],['c',0,'角球'],['c1',0,'上半角球'],['c',1,'被角球'],['f',0,'犯規'],['y',0,'黃牌'],['y1',0,'上半黃牌'],['xg',0,'xG'],['poss',0,'控球%']];
+  const cur=M.find(m=>m[0]+m[1]==rkKey)||M[0];
+  let h=`<div class="chips">${M.map(m=>`<span class="chip ${m==cur?'on':''}" onclick="rkKey='${m[0]+m[1]}';vRank();i18n()">${m[2]}</span>`).join('')}</div>`;
+  let vals;
+  if(cur[0]=='xg'||cur[0]=='poss'){vals=Object.keys(D.teams).map(c=>{const gs=D.games.filter(g=>g.home==c||g.away==c);return [c,gs.reduce((t,g)=>t+(+(g.home==c?g[cur[0]][0]:g[cur[0]][1])||0),0)/Math.max(gs.length,1)]})}
+  else vals=Object.keys(D.teams).map(c=>[c,per(c,cur[0],cur[1])]);
+  vals.sort((a,b)=>b[1]-a[1]);const mx=vals[0][1]||1;
+  h+=`<div class="card pad bars"><div class="small mute" style="margin-bottom:6px">每場平均 · ${cur[2]}</div>`+vals.map(([c,v],i)=>`<a class="b" href="#team/${c}" style="color:inherit;text-decoration:none"><span class="num mute">${i+1}</span><span>${nm(c)}</span><span class="tr"><i style="width:${100*v/mx}%"></i></span><span class="num" style="text-align:right">${f1(v)}</span></a>`).join('')+'</div>';
+  app.innerHTML=h;
+}
+
+/* ---------- accuracy ---------- */
+function vAcc(){
+  const rows=[];
+  for(const id in D.predictions){const g=gameOf(id);const v=latest(id);if(!g||!v)continue;
+    const ok=outcome(g.ft[0],g.ft[1])==v.p.indexOf(Math.max(...v.p));
+    rows.push({g,v,ok,ex:v.score[0]==`${g.ft[0]}-${g.ft[1]}`,top3:v.score.includes(`${g.ft[0]}-${g.ft[1]}`),
+      ec1:Math.abs(sum(v.c1)-sum(g.c1)),ec:Math.abs(sum(v.c)-sum(g.c)),ey:Math.abs(sum(v.y)-sum(g.y)),ef:Math.abs(sum(v.f)-sum(g.f)),
+      o25:(v.over25>=50)==(g.ft[0]+g.ft[1]>2.5)});}
+  const LS=(D.learn||{}).stats||{}, PB=(D.learn||{}).playbook||{};
+  const en=LANG=='en';
+  let learnH=`<div class="sec">${en?'How the AI is learning':'AI 自我學習'}</div><div class="card pad small">`;
+  if(PB.rules&&PB.rules.length){
+    learnH+=`<div class="mute xs">${en?'Prediction playbook v'+PB.version+' · updated '+stamp(PB.ts)+' (after round '+PB.round+')':'預測守則 第'+PB.version+'版 · '+stamp(PB.ts)+' 更新（第'+PB.round+'輪後）'}</div>`;
+    if(PB.summary_zh)learnH+=`<div style="margin:6px 0"><b>${en?'Latest change: ':'最新改動：'}</b>${esc(en?PB.summary_en||PB.summary_zh:PB.summary_zh)}</div>`;
+    learnH+=`<ol class="reasons">${PB.rules.map(r=>`<li>${esc(en?r.en||r.zh:r.zh)}<div class="xs mute">${esc(r.evidence||'')}</div></li>`).join('')}</ol>`;
+  } else learnH+=`<div class="mute">${en?'After each round, the AI reviews every match, measures its own biases and rewrites a playbook of up to 10 rules. The playbook and its bias corrections are fed into every new prediction. The first playbook appears after round 9 finishes.':'每輪完場後，AI 會覆盤每一場、量度自己的偏差，再改寫最多 10 條預測守則。之後每次預測都會讀這份守則和偏差校正。第 9 輪踢完後會出第一版。'}</div>`;
+  if(LS.n){
+    const b=x=>x==null?'–':x.toFixed(3);
+    learnH+=`<div class="sec" style="font-size:13px">${en?'Win/draw/loss probability score (Brier, lower is better)':'勝平負機率評分（Brier，越低越好）'}</div>
+    <div class="kv"><span>AI<b>${b(LS.brier_ai)}</b></span><span>${en?'Baseline':'統計基準'}<b>${b(LS.brier_base)}</b></span><span>${en?'Market odds':'市場賠率'}<b>${b(LS.brier_mkt)}</b></span><span>${en?'Season data only':'只用本季數據'}<b>${b(LS.brier_model)}</b></span><span>${en?'Closing odds':'收盤賠率'}<b>${b(LS.brier_close)}</b></span></div>`;
+    const M=LS.metrics||{};const NM={g:['FT goals','總進球'],g1:['1H goals','上半進球'],c1:['1H corners','上半角球'],c:['FT corners','全場角球'],f1:['1H fouls','上半犯規'],f:['FT fouls','全場犯規'],y1:['1H yellows','上半黃牌'],y:['FT yellows','全場黃牌']};
+    const red='color:var(--loss)',grn='color:var(--win)';
+    const vd=(a,b)=>b==null?'–':a>b+0.05?`<b style="${red}">${en?'✗ worse':'✗ 越改越差'}</b>`:a<b-0.05?`<b style="${grn}">${en?'✓ helps':'✓ 有幫助'}</b>`:(en?'≈ same':'≈ 差不多');
+    learnH+=`<div class="sec" style="font-size:13px">${en?'Is the AI helping? (AI vs baseline, '+LS.n+' matches)':'AI 調整有沒有幫上忙？（AI 對比統計基準，'+LS.n+' 場）'}</div><table class="cmp"><tr><th></th><th>AI</th><th>${en?'Baseline':'基準'}</th><th>${en?'Season only':'只用本季'}</th><th></th></tr>`+
+      `<tr><td>${en?'Win/draw/loss (Brier)':'勝平負（Brier）'}</td><td>${b(LS.brier_ai)}</td><td>${b(LS.brier_base)}</td><td>${b(LS.brier_model)}</td><td>${vd(LS.brier_ai*10,LS.brier_base==null?null:LS.brier_base*10)}</td></tr>`+
+      Object.entries(M).map(([k,m])=>`<tr><td>${NM[k]?NM[k][en?0:1]:k}</td><td style="${m.base_mae!=null&&m.mae>m.base_mae+0.05?red:''}">±${m.mae}</td><td>${m.base_mae==null?'–':'±'+m.base_mae}</td><td>–</td><td>${vd(m.mae,m.base_mae)}</td></tr>`).join('')+
+      `</table><div class="xs mute" style="margin-top:4px">${en?'Numbers are average errors (lower is better). Red = the AI\'s adjustments made this item worse than the plain baseline. "Season only" = model using this season\'s data without any odds (win/draw/loss only). Small samples: treat as a trend, not proof.':'數字是平均誤差（越低越好）。紅色＝AI 調整後反而比統計基準差。「只用本季」＝完全不看賠率、只用本季數據的模型（只有勝平負）。樣本少，只當趨勢參考。'}</div>`;
+    const SH=(D.paper||{}).shadow;if(SH&&SH.model&&SH.model.n){const f=x=>x&&x.n?`${x.n}${en?' bets · won ':' 注 · 贏 '}${x.wins} · <b style="color:${x.pnl>0?'var(--win)':'var(--loss)'}">${x.pnl>0?'+':''}${x.pnl.toFixed(2)}</b> · ${en?'return':'回報'} ${x.roi>0?'+':''}${Math.round(x.roi*100)}% · ${en?'avg odds':'平均賠率'} ${x.avg_odds}`:'–';
+      learnH+=`<div class="card pad small" style="margin-top:8px"><b>🤖 ${en?'What if we only followed the season model? (1X2 virtual first bets)':'如果只照「只用本季」模型下注？（勝平負模擬首注）'}</b>${q('acc_shadow')}<div style="margin-top:6px">${en?'Season model':'只用本季模型'}：${f(SH.model)}</div><div>AI：${f(SH.ai)}</div><div class="xs mute" style="margin-top:4px">${en?'Same odds, same 5% edge bar. The model only covers win/draw/loss, so only that market is compared. Small sample: a trend, not proof.':'同一組賠率、同樣 5% 門檻。模型只有勝平負，所以只比這個盤口。樣本少，只當趨勢參考。'}</div></div>`;}
+    const CV=LS.curve||{};
+    if(CV.rounds&&CV.rounds.length>1){const S=[['ai','AI','var(--acc)'],['base',en?'Baseline':'基準','#999'],['mkt',en?'Market':'市場','#d9a400'],['model',en?'Season only':'只用本季','#3aa66b']];
+      const all=S.flatMap(x=>CV[x[0]]).filter(x=>x!=null),mn=Math.min(...all),mx=Math.max(...all),W=320,H=90,n=CV.rounds.length,sx=i=>i*W/(n-1),sy=y=>H-(y-mn)*H/((mx-mn)||1);
+      learnH+=`<svg viewBox="0 -4 ${W} ${H+8}" style="width:100%;height:100px;margin-top:10px">${S.map(([k,_,c])=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${CV[k].map((y,i)=>y==null?'':sx(i)+','+sy(y)).filter(Boolean).join(' ')}"/>`).join('')}</svg><div class="xs mute">${en?'Cumulative win/draw/loss Brier by round (lower is better): ':'按輪次的累積勝平負 Brier（越低越好）：'}${S.map(([k,l,c])=>`<span style="color:${c}">■</span> ${l}`).join(' ')} · ${en?'rounds':'輪次'} ${CV.rounds[0]}–${CV.rounds[n-1]}</div>`;}
+    else learnH+=`<div class="xs mute" style="margin-top:6px">${en?'A round-by-round curve appears once two rounds have finished.':'踢完兩輪後，這裏會顯示按輪次的累積曲線。'}</div>`;
+    const RC=LS.recent||{};const rk=Object.entries(RC);
+    if(rk.length)learnH+=`<div class="sec" style="font-size:13px">${en?'Recent bias (last '+rk[0][1].rounds+' rounds)':'近期偏差（最近 '+rk[0][1].rounds+' 輪）'}</div><div class="kv">${rk.map(([k,m])=>`<span>${NM[k]?NM[k][en?0:1]:k}<b style="${m.stable?red:''}">${m.bias>0?'+':''}${m.bias}</b></span>`).join('')}</div><div class="xs mute" style="margin-top:4px">${en?'+ over-predicts, − under-predicts. Red = the same direction for 3 rounds in a row and at least 0.3 — shown as a hint on match cards and fed to the AI.':'正數＝多估，負數＝少估。紅色＝連續 3 輪同一方向且至少 0.3，會在比賽卡上提示，也會告訴 AI。'}</div>`;
+    const C=LS.by_conf||{};if(Object.keys(C).length)learnH+=`<div class="kv" style="margin-top:8px">${Object.entries(C).map(([c,x])=>`<span>${en?{高:'High',中:'Med',低:'Low'}[c]+' conf.':'信心'+c}<b>${Math.round(x.hit*100)}%</b><span class="xs mute"> (${x.n})</span></span>`).join('')}</div>`;
+  }
+  const CB=(LS.calib||[]).filter(b=>b.n);
+  if(CB.length){const W=300,H=200,X=v=>20+v*(W-30)/100,Y=v=>H-18-v*(H-28)/100,r=n=>Math.max(3,Math.min(9,Math.sqrt(n)));
+    let sv=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;height:auto;margin-top:6px">`;
+    for(const t of [0,25,50,75,100])sv+=`<line x1="${X(t)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(100)}" stroke="var(--line)" stroke-width=".5"/><line x1="${X(0)}" y1="${Y(t)}" x2="${X(100)}" y2="${Y(t)}" stroke="var(--line)" stroke-width=".5"/><text x="${X(t)}" y="${H-5}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6">${t}%</text><text x="2" y="${Y(t)+3}" font-size="9" fill="currentColor" opacity=".6">${t}</text>`;
+    sv+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(100)}" y2="${Y(100)}" stroke="#999" stroke-dasharray="4 3"/>`;
+    sv+=CB.filter(b=>b.mn).map(b=>`<circle cx="${X(b.mkt)}" cy="${Y(b.mact)}" r="${r(b.mn)}" fill="#d9a400" opacity=".75"/>`).join('');
+    sv+=CB.map(b=>`<circle cx="${X(b.ai)}" cy="${Y(b.act)}" r="${r(b.n)}" fill="var(--acc)" opacity=".9"/>`).join('')+'</svg>';
+    const pc=x=>x==null?'–':Math.round(x)+'%';
+    learnH+=`<div class="sec" style="font-size:13px">${en?'Are the AI\'s probabilities honest? (calibration)':'AI 的機率準不準？（機率校準）'}${q('acc_calib')}</div>${sv}
+    <div class="xs mute">${en?'Across: what was predicted · Up: what really happened · dot size = number of cases · ':'橫軸＝預測的機率 · 直軸＝實際發生的比例 · 點越大＝次數越多 · '}<span style="color:var(--acc)">●</span> AI <span style="color:#d9a400">●</span> ${en?'Market':'市場'} · <span style="color:#999">┄</span> ${en?'perfect':'完全準確'}</div>
+    <table class="cmp" style="margin-top:6px"><tr><th>${en?'Group':'機率組'}</th><th>AI</th><th>${en?'Real':'實際'}</th><th>${en?'Cases':'次數'}</th><th>${en?'Market→real':'市場→實際'}</th><th>${en?'Sim bets':'模擬注'}</th></tr>${CB.map(b=>{const d=b.act-b.ai,c=Math.abs(d)<5?'':d<0?'color:var(--loss)':'color:var(--win)';return `<tr><td style="white-space:nowrap">${b.hi>=100?b.lo+'%+':b.lo+'–'+b.hi+'%'}</td><td>${pc(b.ai)}</td><td style="${c}">${pc(b.act)}</td><td>${b.n}</td><td style="white-space:nowrap">${pc(b.mkt)}→${pc(b.mact)}</td><td>${b.bets?b.bets+(en?' bets':' 注')+'<br>'+(b.roi>0?'+':'')+Math.round(b.roi*100)+'%':'–'}</td></tr>`}).join('')}</table>
+    <div class="xs mute" style="margin-top:4px">${en?'Each match adds 5 cases (home, draw, away, over 2.5, under 2.5), using the AI\'s last pre-match version. Red = happened clearly less often than the AI said (over-confident); green = more often (too cautious); within 5 points = fine. AI = what the AI said on average; Real = how often it happened. Sim bets = 1X2 and over/under 2.5 first bets in that group (average return per bet). Tap ? for examples.':'每場算 5 次（主勝、平、客勝、大2.5、小2.5），用 AI 賽前最後一版。紅色＝實際發生比 AI 說的少很多（太有信心）；綠色＝比 AI 說的多（太保守）；相差 5 點以內＝準。AI＝AI 平均說的機率；實際＝真正發生的比例。模擬注＝這組的勝平負和大小2.5首注（每注平均回報）。按 ? 看例子。'}</div>`;}
+  learnH+='</div>';
+  if(!rows.length){app.innerHTML='<div class="card empty">還沒有完場的 AI 預測。第一批預測完場後，這裏會統計命中率。</div>'+learnH;return;}
+  const n=rows.length,pc=f=>Math.round(100*rows.filter(f).length/n),avg=k=>f1(rows.reduce((t,r)=>t+r[k],0)/n);
+  let h=`<div class="card pad"><div class="small mute">已完場 ${n} 場的 AI 最後一版預測</div><div class="tiles" style="margin-top:8px">
+   <div class="tile"><div class="l">勝負命中</div><div class="big">${pc(r=>r.ok)}%</div></div>
+   <div class="tile"><div class="l">比分全中</div><div class="big">${pc(r=>r.ex)}%</div></div>
+   <div class="tile"><div class="l">比分在前三</div><div class="big">${pc(r=>r.top3)}%</div></div>
+   <div class="tile"><div class="l">大小2.5命中</div><div class="big">${pc(r=>r.o25)}%</div></div>
+   <div class="tile"><div class="l">上半角球誤差</div><div class="big">±${avg('ec1')}</div></div>
+   <div class="tile"><div class="l">全場角球誤差</div><div class="big">±${avg('ec')}</div></div>
+   <div class="tile"><div class="l">黃牌誤差</div><div class="big">±${avg('ey')}</div></div>
+   <div class="tile"><div class="l">犯規誤差</div><div class="big">±${avg('ef')}</div></div></div></div><div class="card">`;
+  for(const r of rows.sort((a,b)=>b.g.start-a.g.start)){const g=r.g;
+    h+=`<a class="gl" href="#week/${g.round}" style="color:inherit;text-decoration:none"><span class="small mute">${md(g.start)}</span><span>${nm(g.home)} <b class="num">${g.ft[0]}-${g.ft[1]}</b> ${nm(g.away)}<div class="xs mute">預測 ${r.v.score[0]} · 主${Math.round(r.v.p[0])}/平${Math.round(r.v.p[1])}/客${Math.round(r.v.p[2])}</div></span><span class="xs mute">角${f1(sum(r.v.c))}→${sum(g.c)}</span><span class="res ${r.ok?'W':'L'}">${r.ok?'✓':'✗'}</span></a>`;}
+  app.innerHTML=h+'</div>'+learnH;
+}
+
+/* ---------- sim glossary: tap a (?) for a plain-language explanation + examples ---------- */
+// each entry: [title, explanation, [examples...]] for zh and en
+const GL={
+sim:{zh:['模擬注','不用真錢的虛擬下注。每注固定 1 單位（1 注），用來測試 AI 判斷的機率是不是比莊家賠率更準。只是測試，不是投注建議。',['AI 認為 Arsenal 主勝有 55%，賠率 2.10：0.55 × 2.10 − 1 = +15.5%，超過 5% 門檻，所以虛擬下 1 注。贏了賺 1.10 注，輸了虧 1 注。','AI 認為小2.5 有 45%，賠率 2.00：0.45 × 2.00 − 1 = −10%，沒有優勢，不下注。']],
+ en:['Virtual bet','A pretend bet with no real money, always 1 unit, to test whether the AI\'s probabilities beat the bookmaker\'s odds. A test, not betting advice.',['AI gives Arsenal a 55% chance at odds 2.10: 0.55 × 2.10 − 1 = +15.5%, above the 5% bar, so 1 virtual unit is placed. A win pays +1.10 units, a loss costs 1 unit.','AI gives under 2.5 a 45% chance at odds 2.00: 0.45 × 2.00 − 1 = −10%, no edge, so no bet.']]},
+edge:{zh:['優勢（值博率）','AI 機率 × 賠率 − 1。意思是：如果 AI 的機率是對的，平均每下 1 注能賺多少。賽前要 ≥5% 才下注，半場要 ≥8%（即時賠率變得快）。',['AI 50%、賠率 2.30：0.5 × 2.3 − 1 = +15% → 下注。','AI 30%、賠率 3.00：0.3 × 3 − 1 = −10% → 不下注。','AI 40%、賠率 2.60：+4%，有一點優勢但不到 5%，也不下注。']],
+ en:['Edge','AI probability × odds − 1: the average profit per unit IF the AI\'s probability is right. Pre-match bets need ≥5%, half-time bets ≥8% (live odds move fast).',['AI 50% at odds 2.30: 0.5 × 2.3 − 1 = +15% → bet.','AI 30% at odds 3.00: 0.3 × 3 − 1 = −10% → no bet.','AI 40% at odds 2.60: +4%, a small edge but under 5%, so no bet.']]},
+odds:{zh:['賠率','這裡都是「小數賠率」，已包含本金：下 1 注、贏了拿回「賠率」那麼多。',['賠率 2.50：贏了拿回 2.5，淨賺 1.5；輸了虧 1。','賠率 1.25：贏了只淨賺 0.25，通常是很熱門的選項。','賠率 9.00：贏了淨賺 8，通常是冷門。']],
+ en:['Odds','Decimal odds, stake included: a 1-unit bet returns the odds if it wins.',['Odds 2.50: a win returns 2.5 (profit 1.5); a loss costs 1.','Odds 1.25: a win makes only 0.25, usually a strong favourite.','Odds 9.00: a win makes 8, usually a long shot.']]},
+aip:{zh:['AI 機率','AI 認為這個選項發生的機率。亞洲盤有「走盤、贏一半」，這裡顯示的是換算後的等值機率。',['「AI 55%」= AI 認為 100 場類似的比賽大約 55 場會中。','AI 55% 但賠率 1.70（保本線 59%），AI 其實認為這注不划算，所以不會下。']],
+ en:['AI probability','How likely the AI thinks the pick is. For Asian lines (pushes, half wins) it is shown as an equivalent probability.',['"AI 55%" = in 100 similar matches the AI expects about 55 wins.','AI 55% at odds 1.70 (break-even 59%): the AI thinks it is poor value, so no bet.']]},
+be:{zh:['保本線','1 ÷ 賠率。猜中率長期要高過它才會賺錢，所以它就是「剛好不賺不虧」的猜中率。表格中是每注保本線的平均。',['賠率 2.00 → 保本線 50%：10 注要中 5 注以上才賺。','賠率 4.00 → 保本線 25%：4 注中 1 注就打平。','平局常見賠率 3.40 → 約 29%。']],
+ en:['Break-even','1 ÷ odds: the hit rate you need just to break even. The table shows the average over the bets.',['Odds 2.00 → 50%: you must win more than 5 of 10.','Odds 4.00 → 25%: 1 win in 4 breaks even.','A typical draw at 3.40 → about 29%.']]},
+hit:{zh:['猜中','已結算的注中贏的比例（走盤不算）。要和「保本線」比較才有意義，不能和 50% 比。',['10 注贏 6 注 → 猜中 60%。若保本線是 45%，表現很好。','平局猜中 20% 看起來很差，但若保本線只有 18%，其實是賺的。','猜中 55% 但保本線 60%（賠率約 1.67），長期還是虧。']],
+ en:['Hit rate','Share of settled bets won (pushes excluded). Compare it with break-even, not with 50%.',['6 wins from 10 → 60%. If break-even is 45%, that is strong.','Draws hitting 20% looks bad, but with a break-even of 18% it is profitable.','55% hits with a 60% break-even (odds about 1.67) still loses money.']]},
+bets:{zh:['注數','虛擬下了多少注。注數越多，結果越可靠。',['同一場可以有幾注，例如「小2.5」和「非雙方進球」各 1 注。','只有 20 注時，運氣影響很大；超過 50 注才開始有參考價值。']],
+ en:['Bets','How many virtual bets were placed. More bets = more reliable results.',['One match can carry several, e.g. under 2.5 and BTTS No.','With only 20 bets luck dominates; 50+ starts to mean something.']]},
+pnl:{zh:['盈虧（注）','把每注的輸贏加起來，單位是「注」。',['贏 1 注（賠率 2.20，+1.20），輸 2 注（−2）→ 盈虧 −0.80。','盈虧 +5：假設每注 100 元，就是賺了 500 元。']],
+ en:['Profit (units)','All wins and losses added up, in units.',['One win at 2.20 (+1.20) and two losses (−2) → −0.80.','+5 units: at 100 per bet that would be +500.']]},
+roi:{zh:['回報率（ROI）','盈虧 ÷ 注數，即平均每注賺或虧多少。',['40 注賺 +6 注 → +15%。','20 注虧 −4 注 → −20%。','即使 ROI 很高，注數少時也可能只是運氣，要看下面的「可能範圍」。']],
+ en:['ROI','Profit ÷ bets: average gain or loss per unit staked.',['+6 units from 40 bets → +15%.','−4 units from 20 bets → −20%.','A high ROI on few bets can be luck; check the range below it.']]},
+won:{zh:['贏','贏的注數 / 總注數。',['23/44 = 44 注中贏了 23 注。','亞洲盤「贏一半」也算贏；走盤不算贏也不算輸。']],
+ en:['Won','Winning bets / all bets.',['23/44 = 23 of 44 bets won.','An Asian half-win counts as a win; a push counts as neither.']]},
+dd:{zh:['最大回落','累積盈虧從最高點往下跌的最大幅度，表示過程中最難受的一段。',['先累積到 +8，後來跌到 +2 → 最大回落 −6。','一開始就連輸 4 注 → −4。']],
+ en:['Worst drawdown','The biggest drop from a peak in cumulative profit: the most painful stretch.',['Up to +8, then down to +2 → drawdown −6.','Losing the first 4 bets in a row → −4.']]},
+streak:{zh:['最長連輸','連續輸的最多注數。',['輸、輸、輸、贏、輸 → 3。','專下冷門（賠率 6 以上）時，連輸 10 注是正常的。']],
+ en:['Longest losing run','Most losses in a row.',['L, L, L, W, L → 3.','Backing long shots (odds 6+), 10 losses in a row is normal.']]},
+clv:{zh:['CLV（收盤價值）','我們的賠率 ÷ 開賽前最後的賠率（收盤賠率）− 1。正數表示之後市場往我們的方向移動，是判斷有沒有真本事最可靠的指標。',['鎖定 2.40，收盤 2.10 → +14%：市場後來同意我們。','鎖定 2.00，收盤 2.20 → −9%：市場往反方向走。','長期 CLV 正數，就算短期輸錢，通常也代表判斷有價值。']],
+ en:['CLV (closing line value)','Our odds ÷ the final pre-kickoff odds − 1. Positive = the market later moved our way, the most reliable sign of real skill.',['Locked 2.40, closed 2.10 → +14%: the market came round to us.','Locked 2.00, closed 2.20 → −9%: it moved against us.','Steady positive CLV usually means real value, even through losing spells.']]},
+cov:{zh:['收盤賠率覆蓋率','有多少已完場比賽成功抓到開賽前最後一刻的賠率。抓不到就算不出 CLV。',['50 場中 46 場有 → 92%，CLV 可信。','低於 80%：常漏抓，CLV 數字要打折扣。']],
+ en:['Closing-odds coverage','How many finished matches have the last pre-kickoff odds recorded. Without them, CLV can\'t be computed.',['46 of 50 → 92%, CLV is trustworthy.','Below 80%: often missed, take CLV with a grain of salt.']]},
+band:{zh:['回報率可能範圍（運氣波動區間）','根據目前的輸贏波動，估計「真正」回報率大概落在哪裡（95% 把握）。範圍包含 0，表示還不能排除只是運氣。',['30 注 ROI +20%，範圍 −25% 至 +65% → 包含 0，還不能說有優勢。','300 注 ROI +6%，範圍 +1% 至 +11% → 整段都在 0 以上，比較可信。']],
+ en:['ROI range (luck band)','Where the "true" ROI probably lies (95%), given how much results swing. If it includes 0, luck can\'t be ruled out.',['30 bets at +20%, range −25% to +65% → includes 0, no proven edge yet.','300 bets at +6%, range +1% to +11% → all above 0, more convincing.']]},
+conf:{zh:['AI 信心','AI 對自己那場預測的把握：高、中、低。用來檢查 AI 的自信可不可靠。',['高：首發確定、資訊一致；低：傷病不明、兩隊很接近。','如果「高」的 ROI 反而比「低」差，代表 AI 的自信不可靠。']],
+ en:['AI confidence','How sure the AI is about that match: high, medium, low. Used to check whether its confidence means anything.',['High: confirmed line-ups, consistent info. Low: unclear injuries, evenly matched.','If high-confidence bets do worse than low ones, the AI\'s confidence is not reliable.']]},
+lead:{zh:['賽前 X 小時','下這注時距離開賽還有多久。',['「賽前 20 小時」：前一天就鎖定了這注。','「賽前 0.5 小時」：首發公佈後才出現的判斷。']],
+ en:['Hours before kickoff','How long before kickoff the bet was taken.',['"20h before": locked the day before.','"0.5h before": a call made after the line-ups came out.']]},
+push:{zh:['走盤','結果剛好在盤口線上，退回本金，不輸不贏。',['角球大小 10，全場剛好 10 個角球 → 退回本金。','讓球主 −1，主隊剛好贏 1 球 → 退回本金。']],
+ en:['Push','The result lands exactly on the line: stake returned, no win or loss.',['Corners line 10 and exactly 10 corners → stake back.','Home −1 and the home side wins by exactly 1 → stake back.']]},
+status:{zh:['未開賽／比賽中／已結算','未開賽：已決定的虛擬注，等比賽開始。比賽中：已開賽、還沒算輸贏。已結算：完場後已算好輸贏。',['未開賽的注在開賽前可能被取消（臨場版 AI 改變判斷時）。','完場後要等統計數據（例如角球數）齊全才會結算。']],
+ en:['Upcoming / in play / settled','Upcoming: decided, waiting for kickoff. In play: started, not settled yet. Settled: result counted.',['An upcoming "final" pick can disappear if the AI changes its mind before kickoff.','A finished match settles once its stats (e.g. corners) are in.']]},
+first:{zh:['首注（鎖定）','AI 第一次判斷某選項有優勢時，就用當時的賠率記下，之後不再改。最公平地測試 AI 是不是比市場早看到。',['開賽前 20 小時 AI 說小2.5 有優勢，鎖定賠率 2.40；之後賠率跌到 2.10，仍按 2.40 結算（CLV +14%）。','鎖定後 AI 改變主意，這注仍保留，不會取消。']],
+ en:['First bet (locked)','Taken at the odds when the AI FIRST saw an edge, never changed afterwards: the fairest test of whether it spots value before the market.',['20h before kickoff the AI likes under 2.5 at 2.40; the odds later drop to 2.10, the bet still settles at 2.40 (CLV +14%).','If the AI later changes its mind, the bet stays.']]},
+final:{zh:['臨場版','只看開賽前最後一版 AI 預測和當時的賠率。',['首發公佈後 AI 把主勝從 50% 降到 44%，若優勢消失，臨場版就沒有這注（首注可能還有）。','開賽前 30 分鐘的賠率已接近收盤，所以這裡的 CLV 通常接近 0。']],
+ en:['Final pre-kickoff','Uses only the last AI version before kickoff and the odds at that time.',['After the line-ups the AI cuts the home win from 50% to 44%; if the edge is gone, this track has no bet (the first-bet track may still have one).','Odds 30 min before kickoff are near closing, so CLV here is usually near 0.']]},
+h1:{zh:['上半場注','賽前下注、只看上半場 45 分鐘結果的注項：上半場勝平負、上半場大小球。和全場注分開計算盈虧。可選「首注」（第一次出現優勢時鎖定的賠率）或「臨場版」（開賽前最後一版）。',['賽前 AI 認為上半場打平有 45%，賠率 2.40：0.45 × 2.4 − 1 = +8% → 下注；半場 0-0 即贏。','上半場小1.25：半場 0-0 全贏，1-0 輸一半，2 球以上全輸。']],
+ en:['1st-half bets','Pre-match bets settled on the first 45 minutes only: 1st-half 1X2 and 1st-half goals. Counted separately from full-time bets. Pick "First bet" (odds locked when the edge first appeared) or "Final" (last version before kickoff).',['AI gives a 1st-half draw 45% at odds 2.40: 0.45 × 2.4 − 1 = +8% → bet; 0-0 at HT wins.','1st-half under 1.25: 0-0 at HT wins in full, 1-0 loses half, 2+ goals loses.']]},
+ht:{zh:['下半場（半場時下注）','中場休息時，AI 看完上半場再更新判斷，對比當時的即時賠率，優勢要 ≥8% 才下注。注意：結果由下半場決定，但上半場的比分照算（網上的即時賠率都是這樣算的），所以要先加上半場比分，再看最終比分。',['半場 1-0 時下「平局」：下半場 1-1 → 最終 2-1，輸；下半場 0-1 → 最終 1-1，贏。也就是客隊下半場要比主隊多進 1 球。','半場 0-0 時下「平局」：下半場任何平手（0-0、1-1…）最終都是平局，贏。只有半場 0-0 時，才和「只看下半場」完全一樣。','半場 2-0 時下「進球小3.5」：上半場已有 2 球，下半場最多只能再進 1 球。下半場 1-0 → 最終 3-0，贏；下半場 1-1 → 最終 3-1（4 球），輸。','半場 1-0 時下「非雙方進球」：客隊下半場不進球就贏，就算主隊再進幾球也一樣；客隊一進球就輸。']],
+ en:['2nd half (bet at half-time)','At the break the AI reviews the first half and updates its call, compared with live odds; needs an edge of 8%+. Note: the 2nd half decides the bet, but the half-time score still counts (that is how live odds work), so add the HT score first and then look at the final score.',['Draw bet at 1-0: 2nd half 1-1 → final 2-1, lost; 2nd half 0-1 → final 1-1, won. The away side must outscore the home side by 1 after the break.','Draw bet at 0-0: any level 2nd half (0-0, 1-1…) ends as a draw, won. Only at 0-0 is it the same as a 2nd-half-only bet.','Under 3.5 at 2-0: 2 goals already, so only 1 more is allowed. 2nd half 1-0 → 3-0, won; 2nd half 1-1 → 3-1 (4 goals), lost.','BTTS No at 1-0: wins if the away side does not score after the break, however many the home side adds; one away goal loses it.']]},
+cs:{zh:['正確比分（優勢注／AI 首選比分）','猜全場最終比分。優勢注：AI 機率 ≥5% 且優勢 ≥10% 才下（莊家抽水高）。AI 首選比分：每場固定買 AI 認為最可能的比分，用來看命中率。',['AI 認為 1-0 有 12%，賠率 9.0：0.12 × 9 − 1 = +8%，不到 10%，不下。','AI 首選 1-1，賠率 6.5，每場都買；命中率通常只有一至一成半。']],
+ en:['Correct score (value / AI top score)','Predicting the exact final score. Value: AI chance ≥5% and edge ≥10% (big bookmaker margin). Top score: always 1 unit on the AI\'s most likely score, to track hit rate.',['AI gives 1-0 12% at odds 9.0: 0.12 × 9 − 1 = +8%, under 10%, no bet.','AI top pick 1-1 at 6.5 every match; hit rates are usually only 10–15%.']]},
+'1X2':{zh:['勝平負','猜全場（90 分鐘加補時，不含加時）結果：主勝、平局或客勝。',['買「主勝」：主隊贏才中，2-1、1-0 都中。','買「平局」：1-1、0-0 都中。']],
+ en:['Win / draw / loss','Full-time result (90 min + stoppage, no extra time): home, draw or away.',['"Home": wins only if the home side wins, e.g. 2-1 or 1-0.','"Draw": 1-1 and 0-0 both win.']]},
+'OU2.5':{zh:['大小2.5球','猜全場總進球超過 2.5（3 球或以上）還是低於 2.5（2 球或以下）。固定用 2.5 這條線。',['2-1（3 球）→ 大中。','1-1（2 球）→ 小中。','0-0 → 小中。']],
+ en:['Over/under 2.5','Total goals over 2.5 (3+) or under 2.5 (0-2). Always the 2.5 line.',['2-1 (3 goals) → over wins.','1-1 (2 goals) → under wins.','0-0 → under wins.']]},
+goals_main:{zh:['主盤大小球','和大小2.5 一樣猜總進球，但用莊家「最平衡」的那條線（兩邊賠率最接近），實力懸殊時常常是 3.5。',['Barcelona 主場打弱旅，主盤 3.5：3-0（3 球）→ 小中；4-1 → 大中。','一般強強對話主盤 2.5，那就和大小2.5 是同一個判斷。']],
+ en:['Main goals line','Same as over/under, but on the bookmaker\'s most balanced line (odds closest on both sides), often 3.5 in lopsided games.',['Barcelona at home to a minnow, main line 3.5: 3-0 → under wins; 4-1 → over wins.','In an even game the main line is often 2.5, i.e. the same call as over/under 2.5.']]},
+BTTS:{zh:['雙方進球','猜兩隊是否都有進球。「是」= 兩隊都進球；「否」（非雙方進球）= 至少一隊沒有進球。',['1-1、2-1 → 「是」中。','2-0、0-0 → 「否」中。']],
+ en:['Both teams to score','Yes = both sides score; No = at least one side fails to score.',['1-1, 2-1 → Yes wins.','2-0, 0-0 → No wins.']]},
+corners:{zh:['角球大小','猜全場兩隊角球總數高於或低於盤口線。',['角球大 9.5，全場 10 個 → 大中。','角球小 10.5，全場 8 個 → 小中。']],
+ en:['Corners line','Total corners (both teams) over or under the line.',['Over 9.5 with 10 corners → over wins.','Under 10.5 with 8 corners → under wins.']]},
+cards:{zh:['黃牌大小','猜全場兩隊黃牌總數高於或低於盤口線。',['黃牌小 4.5，全場 3 張 → 小中。','黃牌大 3.5，全場 5 張 → 大中。']],
+ en:['Cards line','Total yellow cards over or under the line.',['Under 4.5 with 3 cards → under wins.','Over 3.5 with 5 cards → over wins.']]},
+DC:{zh:['雙重機會','一注包含兩個結果，比較容易中，但賠率較低。主隊不輸 = 主勝或平局；客隊不輸 = 客勝或平局；不是平局 = 任何一隊贏。',['買「主隊不輸」：2-1、1-1 都中，只有主隊輸才不中。','買「不是平局」：1-0、0-2 都中，1-1 不中。']],
+ en:['Double chance','Two outcomes in one bet: easier to win, lower odds. Home or draw / away or draw / no draw.',['"Home or draw": 2-1 and 1-1 both win; only a home loss loses.','"No draw": 1-0 and 0-2 win; 1-1 loses.']]},
+AH:{zh:['亞洲讓球','先讓球再算勝負，把強弱拉平。「主 −0.5」= 主隊先讓半球；「客 +0.5」= 客隊先得半球。0.25／0.75 這類盤是一半本金下在兩條相鄰的線（所以會「贏一半／輸一半」）；整數盤可能走盤。',['主 −0.5：主隊要贏才中，平局算輸。客 +0.5：客隊贏或平都中。','主 −1：贏 2 球全贏，贏 1 球走盤（退本金），平或輸全輸。','主 −0.25：一半下 0、一半下 −0.5。踢平時一半退本金、一半輸 → 輸一半。']],
+ en:['Asian handicap','A goal start that evens out the teams. "Home −0.5" = home gives half a goal; "Away +0.5" = away gets half a goal. Quarter lines (0.25 / 0.75) split the stake over two neighbouring lines (half wins / half losses); whole lines can push.',['Home −0.5: the home side must win; a draw loses. Away +0.5: away win or draw both win.','Home −1: win by 2+ = full win, by exactly 1 = push (stake back), draw or loss = lose.','Home −0.25: half on 0, half on −0.5. A draw = half refunded, half lost → lose half.']]},
+H1X2:{zh:['上半場勝平負','只看上半場結束時的比分：主勝、平局或客勝。',['半場 1-0 → 「半場主勝」中，就算全場 1-2 也一樣。','半場 0-0 → 「半場平局」中（上半場平局很常見，約四成）。']],
+ en:['1st-half 1X2','Only the score at half-time counts: home, draw or away.',['1-0 at HT → "HT home" wins even if it ends 1-2.','0-0 at HT → "HT draw" wins (first halves are level about 40% of the time).']]},
+g1:{zh:['上半場大小球','只看上半場的總進球，常用亞洲盤（1、1.25 等）。',['半場大 1：上半場 2 球 → 全贏；1 球 → 走盤；0 球 → 輸。','半場大 1.25（一半下 1、一半下 1.5）：上半場 1 球 → 輸一半；2 球 → 全贏。']],
+ en:['1st-half goals','First-half total goals, usually on Asian lines (1, 1.25 …).',['HT over 1: 2 goals → full win; 1 goal → push; 0 → lose.','HT over 1.25 (half on 1, half on 1.5): 1 goal → lose half; 2 goals → full win.']]},
+red:{zh:['🔴 紅燈','某個注項已結算至少 8 注，而且猜中率比保本線低 10 點以上，就亮紅燈。意思是：AI 在這類注項上的機率可能偏高。只是提醒，不會停掉模擬，AI 賽前也會收到提示，叫它在這類注項保守一點。',['上半場進球小 8 注贏 2：猜中 25%，保本線 56%，差 31 點 → 🔴。','主勝 7 注贏 3：猜中 43%，保本線 24% → 高過保本線，沒有紅燈（還是賺錢的）。','某注項 5 注全輸：未夠 8 注，暫時不亮燈，樣本太少。']],
+ en:['🔴 Red light','A pick type with 8+ settled bets whose hit rate is 10+ points below break-even. It suggests the AI\'s probabilities for it may be too high. A warning only: simulation continues, and the AI is told to be more careful with it.',['1st-half goals under, 2 wins from 8: hit 25% vs break-even 56% → 🔴.','Home win, 3 from 7: hit 43% vs break-even 24% → above break-even, no light (it is making money).','5 bets all lost: fewer than 8, no light yet — sample too small.']]},
+acc_shadow:{zh:['只照模型下注（怎樣看）','「只用本季」模型完全不看賠率，只用本賽季的比賽數據計勝平負機率。這裏假設：每當模型的機率乘賠率比 1 高 5% 以上，就虛擬下 1 注，跟 AI 用同一組賠率比較。如果長期模型賺得比 AI 多，代表 AI 參考市場太多，應該更相信模型；如果差不多或更差，就是模型之前只是運氣好。',['模型 38 注贏 17，+21.56；AI 13 注贏 6，+11.60 → 模型下注多很多，主要押冷門（平均賠率 4.4），賺得多但起伏也大。','看「回報」比「盈虧」公平：注數不同，回報＝每注平均賺多少。','少於大約 100 注時，一兩場冷門爆出就可以令結果大變，不要太早下結論。']],
+ en:['Model-only bets (how to read it)','The season-only model ignores odds and uses this season\'s match data alone to price win/draw/loss. Here it places a virtual 1-unit bet whenever its probability × odds beats 1 by 5%+, on the same odds the AI saw. If over time it earns more than the AI, the AI leans on the market too much; if not, the model was just lucky.',['Model 38 bets, 17 won, +21.56; AI 13 bets, 6 won, +11.60 → the model bets far more, mostly on underdogs (avg odds 4.4): more profit but bigger swings.','Compare the return (profit per bet), not total profit, because the bet counts differ.','Under ~100 bets one or two upsets can flip the picture — don\'t conclude too early.']]},
+acc_calib:{zh:['機率校準圖（怎樣看）','把 AI 給過的所有機率分組（每場的主勝、平、客勝、大2.5、小2.5 各算一次），再看每組實際發生了多少。點越接近灰色斜線越好：AI 說 50% 的事，最好真的大約一半發生。點在斜線下面＝AI 太有信心（說得太高）；在斜線上面＝AI 太保守。和黃色的市場點比較，看 AI 有沒有比莊家更準。樣本少的組別（例如只有 8 次）上下跳很正常，不要太在意。',['「45–60%」組：AI 平均說 51%，實際 48% 發生 → 點略低於斜線，稍為高估，但差不多準。','「30–45%」組：AI 說 39%，實際 47% 發生 → 點在斜線上面，AI 在這組太保守；如果市場點也一樣，那就是大家都低估了，不是 AI 特別差。','右邊表格的「模擬注」：AI 機率落在這組時下過的勝平負/大小球首注，回報為正＝這組賺錢。']],
+ en:['Calibration chart (how to read it)','Every probability the AI gave (home, draw, away, over 2.5, under 2.5 for each match) is grouped, then we check how often those things really happened. The closer a dot is to the grey diagonal, the better: things the AI calls 50% should happen about half the time. Below the line = over-confident; above = too cautious. Compare with the yellow market dots to see whether the AI beats the bookmaker. Small groups (e.g. 8 cases) jump around — don\'t read much into them.',['"45–60%": AI says 51% on average, 48% happened → slightly below the line, a little too high but close.','"30–45%": AI says 39%, 47% happened → above the line, too cautious; if the market dot is the same, everyone underrated these, not just the AI.','"Sim bets" column: first bets (1X2 / over-under 2.5) placed when the AI probability was in that group; positive return = that group made money.']]},
+goals:{zh:['進球大小（半場注）','半場時下的全場總進球大小，盤口線已包含上半場的進球。',['半場 1-0，盤口 2.5：全場再進 2 球以上（總共 3 球）才算大。','半場 0-0，盤口 1.25：全場只有 1 球 → 小贏一半，大輸一半（一半下 1 走盤、一半下 1.5）。']],
+ en:['Goals line (half-time bets)','Full-time total goals, bet at half-time; the line includes first-half goals.',['1-0 at HT, line 2.5: over needs 2+ more goals (3 in total).','0-0 at HT, line 1.25: just one goal in total → under wins half, over loses half (half on 1 pushes, half on 1.5 settles).']]}
+};
+const q=k=>GL[k]?`<span class="qm" role="button" aria-label="?" onclick="event.stopPropagation();event.preventDefault();glShow('${k}')">?</span>`:'';
+function glHtml(k){const e=GL[k][LANG=='en'?'en':'zh'];return `<b style="font-size:1.05em">${e[0]}</b><div style="margin-top:6px">${e[1]}</div><div class="xs mute" style="margin-top:8px">${LANG=='en'?'Examples':'例子'}</div><ul style="margin:4px 0 0 18px;padding:0">${e[2].map(x=>`<li style="margin:3px 0">${x}</li>`).join('')}</ul>`}
+function glShow(k){let m=document.getElementById('glm');if(!m){m=document.createElement('div');m.id='glm';m.onclick=e=>{if(e.target===m)glHide()};document.body.appendChild(m);}
+  m.innerHTML=`<div class="glb">${glHtml(k)}<div style="text-align:right;margin-top:10px"><a class="chip" href="javascript:void 0" onclick="glHide()">${LANG=='en'?'Close':'關閉'}</a></div></div>`;m.style.display='flex'}
+function glHide(){const m=document.getElementById('glm');if(m)m.style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')glHide()});
+let GLO=false;
+function glAll(){const en=LANG=='en',ks=Object.keys(GL).filter(k=>!k.startsWith('acc_'));
+  return `<div class="card pad small" style="margin-top:12px"><div onclick="GLO=!GLO;vSim()" style="cursor:pointer"><b>📖 ${en?'Glossary (all terms on this page)':'名詞解釋（本頁所有名詞）'}</b> <span class="mute">${GLO?'▲':'▼'}</span></div>${GLO?ks.map(k=>`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">${glHtml(k)}</div>`).join(''):''}</div>`}
+/* ---------- paper trading ---------- */
+let SIMT='first',CSK='value',H1V='first',SF={from:'',to:'',teams:[],kinds:[],rounds:[],lgs:null,open:false};
+const PA={};  // per-league sim data: {names, paper}; current league comes from D, others from paper-<lg>.json
+const sfL=()=>SF.lgs||[LGK];
+const sfT=v=>v?new Date(v).getTime()/1000:null;
+const kNum=/[+-]?\d+(\.\d+)?/g;
+const H1M=new Set(['H1X2','g1']);
+const phase=b=>H1M.has(b.market)?'h1':(b.ph=='ht'||b.track=='ht')?'ht':'ft';  // ft = full-time pre-match, h1 = 1st-half pre-match, ht = placed at half-time
+const tagHt=a=>(a||[]).map(b=>Object.assign({},b,{ph:'ht'}));
+const kKey=b=>phase(b)+'|'+b.market+'|'+String(b.en||'').replace(kNum,'').trim();
+const kLab=(b,en)=>{const l=String((en?b.en:b.zh)||'');return b.market=='OU2.5'?l:l.replace(kNum,'').replace(/\s+/g,' ').trim()};  // 2.5 is a fixed line, keep it in the label
+const rKey=b=>(b.lg||LGK)+':'+b.round;
+const KOE=['Play-off','Round of 16','Quarter-final','Semi-final','Final'];
+const rLab=(lg,r,en)=>LGS[lg]&&LGS[lg].cup&&r>8?((en?KOE:KOZ)[r-9]||(en?'Knockout':'淘汰賽')):(en?'Round '+r:'第'+r+'輪');
+const tKey=b=>[(b.lg||LGK)+':'+b.home,(b.lg||LGK)+':'+b.away];
+const bn=(b,s)=>{const c=s?b.away:b.home;if(b.lg&&b.lg!=LGK){const n=(PA[b.lg]||{}).names||{};return n[c]||c}return nm(c)};
+const sfOk=b=>{const f=sfT(SF.from),t=sfT(SF.to);if(f!=null&&b.start<f)return false;if(t!=null&&b.start>t)return false;if(SF.teams.length&&!tKey(b).some(k=>SF.teams.includes(k)))return false;if(SF.kinds.length&&!SF.kinds.includes(kKey(b)))return false;if(SF.rounds.length&&!SF.rounds.includes(rKey(b)))return false;return true};
+const sfOn=()=>!!(SF.from||SF.to||SF.teams.length||SF.kinds.length||SF.rounds.length||(SF.lgs&&(SF.lgs.length!=1||SF.lgs[0]!=LGK)));
+const sfLoc=ts=>{const d=new Date(ts*1000),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
+function sfDay(v){if(!v){SF.from=SF.to='';}else{const d=new Date(v+'T06:00');SF.from=sfLoc(d/1000);SF.to=sfLoc(d/1000+86400-60);}vSim()}
+function sfTeam(c,on){SF.teams=SF.teams.filter(x=>x!=c);if(on)SF.teams.push(c);vSim()}
+function sfRound(k,on){SF.rounds=SF.rounds.filter(x=>x!=k);if(on)SF.rounds.push(k);vSim()}
+function sfKind(k,on){SF.kinds=SF.kinds.filter(x=>x!=k);if(on)SF.kinds.push(k);vSim()}
+async function sfLg(lg,on){let L=sfL().filter(x=>x!=lg);if(on)L.push(lg);if(!L.length)L=[LGK];SF.lgs=L;SF.rounds=SF.rounds.filter(k=>L.includes(k.split(':')[0]));
+  if(on&&!PA[lg]){try{const r=await fetch('paper-'+lg+'.json?t='+Date.now());PA[lg]=await r.json();}catch(e){PA[lg]={names:{},paper:{}}}}
+  vSim()}
+// pool one list (getter on a paper object) across the ticked leagues, tagging each bet with its league
+function sfPool(get){PA[LGK]={names:N,paper:D.paper||{}};const out=[];
+  for(const lg of sfL()){const X=PA[lg];if(!X||!X.paper)continue;for(const b of (get(X.paper)||[]))out.push(Object.assign({},b,{lg}))}
+  return out.sort((a,b)=>a.start-b.start)}
+function sfAgg(bets){const n=bets.length,T={n};if(!n)return {total:T,by_market:{},by_conf:{},curve:[]};
+  let pnl=0,w=0,pk=0,dd=0,st=0,ws=0,cl=[],ld=[],curve=[];const BM={},BC={};
+  for(const b of bets){pnl+=b.pnl;curve.push(+pnl.toFixed(2));if(b.win)w++;pk=Math.max(pk,pnl);dd=Math.min(dd,pnl-pk);st=b.win===false?st+1:0;ws=Math.max(ws,st);if(b.clv!=null)cl.push(b.clv);if(b.lead!=null)ld.push(b.lead);
+    for(const[o,k]of[[BM,b.market],[BC,b.conf]]){if(k==null)continue;const x=o[k]=o[k]||{n:0,wins:0,pnl:0};x.n++;x.wins+=b.win?1:0;x.pnl+=b.pnl}}
+  for(const o of[BM,BC])for(const k in o){o[k].roi=o[k].pnl/o[k].n;o[k].pnl=+o[k].pnl.toFixed(2)}
+  const m=pnl/n,sd=Math.sqrt(bets.reduce((a,b)=>a+(b.pnl-m)**2,0)/Math.max(1,n-1));
+  Object.assign(T,{pnl:+pnl.toFixed(2),roi:m,wins:w,max_dd:+dd.toFixed(2),worst_streak:ws,clv:cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null,n_clv:cl.length,avg_lead:ld.length?Math.round(ld.reduce((a,b)=>a+b,0)/ld.length):null,roi_ci:n>1?[m-1.96*sd/Math.sqrt(n),m+1.96*sd/Math.sqrt(n)]:null});
+  return {total:T,by_market:BM,by_conf:BC,curve}}
+// per pick type: hit rate vs break-even (average 1/odds of the settled bets)
+function kindTbl(bets,en){const K={};
+  for(const b of bets){const k=kKey(b),x=K[k]=K[k]||{lab:kLab(b,en),mk:b.market,n:0,w:0,s:0,be:0,pnl:0};x.n++;x.pnl+=b.pnl;if(b.win!=null){x.s++;x.be+=1/b.odds;if(b.win)x.w++}}
+  const e=Object.values(K).sort((a,b)=>b.n-a.n);if(!e.length)return '';
+  const pc=x=>x==null?'–':Math.round(x*100)+'%',u=x=>(x>0?'+':'')+(+x).toFixed(2);
+  return `<div class="sec">${en?'By pick type':'按注項'}</div><div class="card"><table class="tbl"><tr><th style="text-align:left;padding-left:10px">${en?'Pick':'注項'}</th><th>${en?'Bets':'注'}</th><th>${en?'Won':'贏'}</th><th>${en?'Hit':'猜中'}${q('hit')}</th><th>${en?'Break-even':'保本線'}${q('be')}</th><th>${en?'Profit':'盈虧'}</th><th>ROI${q('roi')}</th></tr>${e.map(x=>{const h=x.s?x.w/x.s:null,be=x.s?x.be/x.s:null;const rd=x.s>=8&&h<be-0.10;return `<tr><td class="tn" style="padding-left:10px">${rd?'🔴 ':''}${esc(x.lab)}${q(x.mk)}${rd?q('red'):''}</td><td>${x.n}</td><td>${x.w}</td><td style="color:${h==null?'inherit':h>be?'var(--win)':'var(--loss)'}">${pc(h)}</td><td>${pc(be)}</td><td>${u(x.pnl)}</td><td>${x.n?(x.pnl>0?'+':'')+Math.round(x.pnl/x.n*100)+'%':'–'}</td></tr>`}).join('')}</table></div><div class="xs mute" style="margin:4px 2px 0">${en?'Hit = share of settled bets won (pushes excluded). Break-even = average of 1 ÷ odds: the hit rate needed just to break even. Green = above break-even. 🔴 = 8+ settled bets and the hit rate is 10+ points below break-even (a warning only; bets still continue). Asian lines can half-win, so their hit rate is approximate.':'猜中 = 已結算注數中贏的比例（走盤不計）。保本線 = 每注 1 ÷ 賠率的平均，也就是剛好不賺不虧所需的猜中率。綠色 = 高於保本線。🔴 = 已結算 8 注以上，而且猜中率比保本線低 10 點以上（只是提醒，照常模擬）。亞洲盤有贏一半的情況，猜中率只是近似。'}</div>`}
+function sfBox(P0,en){PA[LGK]={names:N,paper:D.paper||{}};
+  const all=sfPool(P=>[...(P.bets||[]),...Object.entries(P.tracks||{}).flatMap(([k,t])=>k=='ht'?tagHt(t.bets):(t.bets||[])),...(P.open||[]),...(P.open_first||[]),...(P.live||[]),...Object.values((P.cs||{}).tracks||{}).flatMap(t=>t.bets||[]),...((P.cs||{}).open||[])]);
+  const multi=sfL().length>1||sfL()[0]!=LGK;
+  const tm=[...new Map(all.flatMap(b=>[[tKey(b)[0],bn(b,0)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')],[tKey(b)[1],bn(b,1)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')]])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  const kd=[...new Map(all.filter(b=>b.market!='cs').map(b=>[kKey(b),kLab(b,en)])).entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const rds=[...new Map(all.filter(b=>b.round!=null).map(b=>[rKey(b),[Object.keys(LGS).indexOf(b.lg),b.round,rLab(b.lg,b.round,en)+(multi?' ('+(LGS[b.lg]||{}).short+')':'')]])).entries()].sort((a,b)=>a[1][0]-b[1][0]||b[1][1]-a[1][1]);
+  const days=[...new Set(all.map(b=>sfLoc(b.start-6*3600).slice(0,10)))].sort().reverse();
+  const curDay=days.find(d=>SF.from==d+'T06:00'&&SF.to==sfLoc(new Date(d+'T06:00')/1000+86400-60))||'';
+  const ck=(on,fn,lab)=>`<label><input type="checkbox" ${on?'checked':''} onchange="${fn}"> ${lab}</label>`;
+  return `<div class="card pad small"><div onclick="SF.open=!SF.open;vSim()" style="cursor:pointer"><b>🔎 ${en?'Filter':'篩選'}</b>${sfOn()?` <span class="tag ai">${en?'on':'已啟用'}</span> <a style="color:var(--acc)" href="javascript:void 0" onclick="event.stopPropagation();SF.from=SF.to='';SF.teams=[];SF.kinds=[];SF.rounds=[];SF.lgs=null;vSim()">${en?'clear':'清除'}</a>`:''} <span class="mute">${SF.open?'▲':'▼'}</span></div>${SF.open?`
+  <div style="margin-top:8px">${en?'Leagues':'聯賽'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${Object.keys(LGS).map(k=>ck(sfL().includes(k),`sfLg('${k}',this.checked)`,en?LGS[k].en:LGS[k].zh)).join('')}</div></div>
+  <div style="margin-top:8px">${en?'Pick type (any that has appeared)':'注項（曾出現過的都可選）'}${[['ft','Full-time (pre-match)','全場（賽前下注）'],['h1','1st half (pre-match)','上半場（賽前下注）'],['ht','2nd half (bet at half-time, HT score counts)','下半場（半場時下注，半場比分照算）']].map(([ph,le,lz])=>{const g=kd.filter(([k])=>k.startsWith(ph+'|'));return g.length?`<div class="xs mute" style="margin-top:6px">${en?le:lz}</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px">${g.map(([k,l])=>ck(SF.kinds.includes(k),`sfKind('${k.replace(/'/g,"\\'")}',this.checked)`,esc(l))).join('')}</div>`:''}).join('')}</div>
+  ${rds.length?`<div style="margin-top:8px">${en?'Round (tick one or more)':'第幾輪（可多選）'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${rds.map(([k,x])=>ck(SF.rounds.includes(k),`sfRound('${k}',this.checked)`,esc(x[2]))).join('')}</div></div>`:''}
+  <div style="margin-top:8px">${en?'Match day (06:00 to 05:59 next day, so late kick-offs count as the same day)':'比賽日（早上 06:00 至翌日 05:59，凌晨開賽算同一天）'}<br><select onchange="sfDay(this.value)"><option value="">${en?'— any —':'— 不限 —'}</option>${days.map(d=>`<option value="${d}" ${d==curDay?'selected':''}>${d} ${new Date(d+'T12:00').toLocaleDateString(en?'en-GB':'zh-TW',{weekday:'short'})}</option>`).join('')}</select></div>
+  <div style="margin-top:8px">${en?'Or custom range (kick-off time)':'或自訂範圍（開賽時間）'}<br>${en?'From':'由'} <input type="datetime-local" value="${SF.from}" onchange="SF.from=this.value;vSim()"> ${en?'to':'至'} <input type="datetime-local" value="${SF.to}" onchange="SF.to=this.value;vSim()"></div>
+  <div style="margin-top:8px">${en?'Teams (any match involving a ticked team)':'球隊（包含任一已勾選球隊的比賽）'}<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${tm.map(([c,l])=>ck(SF.teams.includes(c),`sfTeam('${c.replace(/'/g,"\\'")}',this.checked)`,esc(l))).join('')}</div></div>`:''}</div>`}
+// click a sim row -> that match's card on the Matches tab (other leagues: open that league's page)
+const goM=b=>`onclick="location.href='${b.lg&&b.lg!=LGK?(b.lg=='epl'?'./':'?lg='+b.lg):''}#m/${b.id}'" style="cursor:pointer"`;
+function vM(id){const e=D.fixtures.find(x=>x.id==id);vWeek(e?e.round:undefined);
+  setTimeout(()=>{const c=document.getElementById('m'+id);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;
+    const hd=document.querySelector('header');c.style.scrollMarginTop=((hd&&getComputedStyle(hd).position!='static'?hd.offsetHeight:0)+8)+'px';c.scrollIntoView({block:'start'});c.style.outline='2px solid var(--acc)';setTimeout(()=>c.style.outline='',2500)},60)}
+function vSim(){
+  const P0=D.paper||{},en=LANG=='en',TR=SIMT,CS=TR=='cs',C0=P0.cs||{};
+  const BT=TR=='h1'?H1V:TR,H1=TR=='h1',HT=TR=='ht',NOCLV=HT||H1||CS;  // h1 = 1st-half markets pulled out of the first/final tracks
+  const phOk=b=>HT||(H1?H1M.has(b.market):!H1M.has(b.market));
+  let P=CS?Object.assign({total:{n:0},bets:[],curve:[]},(C0.tracks||{})[CSK]||{},{edge:C0.edge,min_n:100}):Object.assign({},P0,(P0.tracks||{})[BT]||(BT=='final'?{}:{total:{n:0},bets:[],curve:[]}));
+  const getB=CS?(X=>(((X.cs||{}).tracks||{})[CSK]||{}).bets):HT?(X=>tagHt(((X.tracks||{}).ht||{}).bets)):(X=>(((X.tracks||{})[BT]||{}).bets||(BT=='final'?X.bets:[])||[]).filter(phOk));
+  if(sfOn())P=Object.assign({},P,sfAgg(sfPool(getB).filter(sfOk)),{coverage:null});
+  else if(!CS&&!HT)P=Object.assign({},P,sfAgg(sfPool(getB)),H1?{coverage:null}:{});  // server totals mix 1st-half bets in, so recompute
+  if(!CS&&(sfOn()||!HT))P.bets=sfPool(getB).filter(sfOn()?sfOk:()=>true);
+  const LT=b=>(b.lg&&b.lg!=LGK)?` <span class="xs mute">${(LGS[b.lg]||{}).short||b.lg}</span>`:'';
+  const T=P.total||{n:0};
+  const MK={'goals':['Goals line','進球大小'],'1X2':['Win/draw/loss','勝平負'],'OU2.5':['Over/under 2.5','大小2.5球'],'BTTS':['Both teams score','雙方進球'],corners:['Corners line','角球大小'],cards:['Cards line','黃牌大小'],cs:['Correct score','正確比分'],goals_main:['Main goals line','主盤大小球'],DC:['Double chance','雙重機會'],H1X2:['1st-half 1X2','上半場勝平負'],AH:['Asian handicap','亞洲讓球'],g1:['1st-half goals','上半場大小球']};
+  const pct=x=>x==null?'–':(x>0?'+':'')+Math.round(x*100)+'%';
+  const u=x=>(x>0?'+':'')+(+x).toFixed(2);
+  const TN={first:['🔒 First bet (locked)','🔒 首注（鎖定）'],final:['Final pre-kickoff','臨場版'],h1:['1️⃣ 1st half','1️⃣ 上半場'],ht:['2️⃣ 2nd half (bet at HT)','2️⃣ 下半場（半場時下注）'],cs:['🎯 Correct score','🎯 正確比分']};
+  const TX={first:['Each pick is locked at the odds of the first AI prediction where it qualified (on average '+(T.avg_lead??'–')+' h before kickoff) and never changed afterwards. This is the fair test of CLV: did the odds later move our way?','每個選項在 AI 第一次出現這個判斷時就鎖定當時的賠率（平均開賽前 '+(T.avg_lead??'–')+' 小時），之後不再更改。這是公平的 CLV 測試：之後賠率有沒有往我們的方向移動？'],
+    final:['Uses the last AI version before kickoff (on average '+(T.avg_lead??'–')+' h before). Late versions see confirmed line-ups, but their odds are already close to the closing odds, so CLV here says little.','用開賽前最後一版 AI 預測（平均開賽前 '+(T.avg_lead??'–')+' 小時）。臨場版看得到正式首發，但賠率已接近收盤賠率，所以這裡的 CLV 參考價值不大。'],
+    h1:['Pre-match bets on the first 45 minutes only (1st-half 1X2 and 1st-half goals), counted separately from the full-time tracks. Choose First bet (odds locked when the edge first appeared) or Final pre-kickoff. No CLV: we have no closing odds for these markets.','只看上半場 45 分鐘結果的賽前注（上半場勝平負、上半場大小球），和全場注分開計算。可選首注（優勢第一次出現時鎖定的賠率）或臨場版（開賽前最後一版）。不計 CLV：這些盤口沒有收盤賠率。'],
+    ht:['2nd-half bets: placed at half-time, decided by the 2nd half, but the half-time score still counts. Example 1: a draw bet at 1-0 wins if the 2nd half is 0-1 (final 1-1) but loses if it is 1-1 (final 2-1). Example 2: under 3.5 at 2-0 allows only 1 more goal. Tap ? for more examples. After the half-time review, the AI\'s updated full-time call is compared with live odds at half-time; a bet needs an edge of at least '+Math.round((P0.edge_ht||0.08)*100)+'%. No CLV here: live odds have no closing line, so judge by results over many games.','下半場注：中場休息時下注，結果由下半場決定，但上半場比分照算。例 1：半場 1-0 時下「平局」，下半場 0-1（最終 1-1）才贏，下半場 1-1（最終 2-1）是輸。例 2：半場 2-0 時下「進球小3.5」，下半場最多只能再進 1 球。按 ? 看更多例子。半場檢討後，用 AI 更新的全場預測對比半場時的即時賠率，優勢至少 '+Math.round((P0.edge_ht||0.08)*100)+'% 才下注。這裡不計 CLV：即時賠率沒有收盤價，只能看長期結果。']};
+  TX.cs=[`A separate section, kept out of the other three tracks and with no CLV. Odds: ${C0.bk||'bet365'} correct-score odds via Flashscore (Sofascore has none), snapshot closest to the last AI version before kickoff. The AI's chance for each score comes from its expected goals, adjusted to match its win/draw/loss call. <b>Value picks</b>: any score where the AI's chance is at least ${Math.round((C0.min_p||0.05)*100)}% and beats the odds by ${Math.round((C0.edge||0.1)*100)}%+ (stricter, because bookmakers keep a big margin on this market). <b>AI top score</b>: always 1 unit on the AI's most likely score, as a hit-rate reference.`,
+    `獨立的一區，不和其他三個區合併計算，也不計 CLV。賠率：經 Flashscore 取得的 ${C0.bk||'bet365'} 正確比分賠率（Sofascore 沒有這個盤口），用最接近開賽前最後一版 AI 預測時間的那一次。每個比分的 AI 機率，由 AI 的預計進球推算，再調整到與 AI 的勝平負判斷一致。<b>優勢注</b>：AI 機率至少 ${Math.round((C0.min_p||0.05)*100)}%，而且比賠率高出 ${Math.round((C0.edge||0.1)*100)}% 以上才下注（莊家在這個盤口抽水很高，所以門檻較嚴）。<b>AI 首選比分</b>：每場固定買 AI 認為最可能的比分 1 注，用來看命中率。`];
+  const CKN={value:['Value picks','優勢注'],top:['AI top score','AI 首選比分']};
+  const chip=k=>`<a class="chip ${k==TR?'on':''}" href="javascript:void 0" onclick="SIMT='${k}';vSim()">${TN[k][en?0:1]}${q(k)}</a>`;
+  let h=[[['Full time','全場'],['first','final']],[['Half','半場'],['h1','ht']],[['Other','其他'],['cs']]].map(([l,ks])=>`<div class="chips" style="margin-bottom:6px;align-items:center"><span class="xs mute" style="white-space:nowrap;min-width:34px">${l[en?0:1]}</span>${ks.map(chip).join(' ')}</div>`).join('')+(H1?`<div class="chips" style="margin-bottom:8px;align-items:center"><span class="xs mute" style="white-space:nowrap">${en?'1st-half version':'上半場版本'}</span>${['first','final'].map(k=>`<a class="chip ${k==H1V?'on':''}" href="javascript:void 0" onclick="H1V='${k}';vSim()">${TN[k][en?0:1]}${q(k)}</a>`).join(' ')}</div>`:'')+(CS?`<div class="chips" style="margin-bottom:8px">${Object.keys(CKN).map(k=>`<a class="chip ${k==CSK?'on':''}" href="javascript:void 0" onclick="CSK='${k}';vSim()">${CKN[k][en?0:1]}${q('cs')}</a>`).join(' ')}</div>`:'')+`<div class="card pad small">${TX[TR][en?0:1]}</div>`+sfBox(P0,en);
+  if(CS&&CSK=='top')h+=`<div class="card pad small" style="border-color:var(--warn)">${en?'⚠️ Simulation only — no real money. 1 virtual unit on the AI\'s most likely score in every match, whatever the odds. Correct scores rarely hit (often 10–15%), so long losing runs are normal.':'⚠️ 只是模擬，不涉及真錢。每場不論賠率，都虛擬買 AI 認為最可能的比分 1 注。正確比分命中率本來就低（通常只有一至一成半），連輸很多場是正常的。'}</div>`;
+  else h+=`<div class="card pad small" style="border-color:var(--warn)">${en?'⚠️ Simulation only — no real money. A virtual 1-unit bet is placed whenever the AI\'s probability beats the bookmaker\'s odds by at least '+Math.round((P.edge||0.05)*100)+'%. Small samples swing wildly; this is a test of whether the AI has any edge, not advice.'+q('sim')+q('edge'):'⚠️ 只是模擬，不涉及真錢。每當 AI 的機率比莊家賠率反映的高出 '+Math.round((P.edge||0.05)*100)+'% 以上，就虛擬下注 1 注。樣本少時結果波動很大；這只是測試 AI 有沒有優勢，不是投注建議。'+q('sim')+q('edge')}</div>`;
+  h+=`<div class="card pad"><div class="tiles">
+   <div class="tile"><div class="l">${en?'Bets':'注數'}${q('bets')}</div><div class="big">${T.n}</div></div>
+   <div class="tile"><div class="l">${en?'Profit (units)':'盈虧（注）'}${q('pnl')}</div><div class="big" style="color:${T.pnl>0?'var(--win)':T.pnl<0?'var(--loss)':'inherit'}">${T.n?u(T.pnl):'–'}</div></div>
+   <div class="tile"><div class="l">${en?'ROI':'回報率'}${q('roi')}</div><div class="big">${pct(T.roi)}</div></div>
+   <div class="tile"><div class="l">${en?'Won':'贏'}${q('won')}</div><div class="big">${T.n?T.wins+'/'+T.n:'–'}</div></div>
+   <div class="tile"><div class="l">${en?'Worst drawdown':'最大回落'}${q('dd')}</div><div class="big">${T.n?u(T.max_dd):'–'}</div></div>
+   <div class="tile"><div class="l">${en?'Longest losing run':'最長連輸'}${q('streak')}</div><div class="big">${T.n?T.worst_streak:'–'}</div></div>
+   ${NOCLV?'':`<div class="tile"><div class="l">${en?'Avg. CLV':'平均 CLV'}${q('clv')}</div><div class="big" style="color:${T.clv>0?'var(--win)':T.clv<0?'var(--loss)':'inherit'}">${pct(T.clv)}</div></div>`}</div>${NOCLV?'':`<div class="xs mute" style="margin-top:6px">${en?'CLV (closing line value): how much better our odds were than the final odds just before kickoff. Consistently positive CLV is the most reliable sign of a real edge.':'CLV（收盤價值）：我們下注時的賠率比開賽前最後一刻的收盤賠率好多少。長期保持正數，是有真正優勢最可靠的指標。'}</div>`}`;
+  const CI=T.roi_ci,CO=P.coverage||{},MN=P.min_n||50;
+  if(T.n<MN)h+=`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${en?`Only ${T.n} bets so far — need roughly ${MN}+ before the result means anything.`:`目前只有 ${T.n} 注，至少約 ${MN} 注以上才有參考價值。`}${CI?(en?` Likely ROI range (luck band): ${pct(CI[0])} to ${pct(CI[1])}.`:` 回報率可能範圍（運氣波動區間）：${pct(CI[0])} 至 ${pct(CI[1])}。`)+q('band'):''}</div>`;
+  else if(CI)h+=`<div class="xs mute" style="margin-top:8px">${en?`ROI range (95% luck band): ${pct(CI[0])} to ${pct(CI[1])}`:`回報率可能範圍（95% 運氣波動區間）：${pct(CI[0])} 至 ${pct(CI[1])}`}${q('band')}</div>`;
+  if(CO.n&&!NOCLV){const r=CO.have/CO.n;h+=`<div class="xs" style="margin-top:4px;${r<0.8?'color:var(--loss)':''}">${en?`Closing-odds coverage: ${CO.have}/${CO.n} finished matches (recorded since ${md(CO.since)})`:`收盤賠率覆蓋率：${CO.have}/${CO.n} 場（${md(CO.since)} 起記錄）`}${q('cov')}${r<0.8?(en?' — below 80%, the last pre-kickoff odds scrape is being missed.':' — 低於 80%，開賽前最後一次抓賠率常常漏掉。'):''} · ${en?'CLV available for':'有 CLV 的注數'} ${T.n_clv||0}/${T.n}</div>`;}
+  const c=P.curve||[];
+  if(c.length>1){const mn=Math.min(0,...c),mx=Math.max(0,...c),W=320,H=90,sx=i=>i*W/(c.length-1),sy=y=>H-(y-mn)*H/((mx-mn)||1);
+    h+=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100px;margin-top:10px"><line x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--line)"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${c.map((y,i)=>sx(i)+','+sy(y)).join(' ')}"/></svg><div class="xs mute">${en?'Cumulative profit (units)':'累積盈虧（注）'}</div>`;}
+  h+='</div>';
+  const tbl=(o,lab)=>{const e=Object.entries(o||{});if(!e.length)return '';return `<div class="sec">${lab}</div><div class="card"><table class="tbl"><tr><th style="text-align:left;padding-left:10px">${en?'Type':'類別'}</th><th>${en?'Bets':'注'}</th><th>${en?'Won':'贏'}</th><th>${en?'Profit':'盈虧'}</th><th>ROI</th></tr>${e.map(([k,x])=>`<tr><td class="tn" style="padding-left:10px">${k in MK?MK[k][en?0:1]+q(k):(en?{高:'High',中:'Med',低:'Low'}[k]+' conf.':'信心'+k)+q('conf')}</td><td>${x.n}</td><td>${x.wins}</td><td>${u(x.pnl)}</td><td>${pct(x.roi)}</td></tr>`).join('')}</table></div>`};
+  h+=(CS?'':tbl(P.by_market,en?'By market':'按盤口')+kindTbl(P.bets||[],en)+`<div class="xs mute" style="margin:6px 2px 0">${en?'Markets added 26 Nov 2026 (no extra AI cost, derived from the AI\'s existing numbers): main goals line (the bookmaker\'s most balanced line, e.g. 3.5 in lopsided games; the 2.5 line is kept separately), double chance, Asian handicap (bet365 main line), 1st-half 1X2, 1st-half goals (22Bet main line). 1st-half corners: no bookmaker odds available from our sources, so not simulated.':'2026-11-26 新增注項（不用額外 AI，由 AI 現有數字推算）：主盤大小球（莊家最平衡的那條線，例如實力懸殊時是 3.5；原有的 2.5 另外保留）、雙重機會、亞洲讓球（bet365 主盤）、上半場勝平負、上半場大小球（22Bet 主盤）。上半場角球：我們的資料來源沒有這個盤口的賠率，所以無法模擬。'}</div>`)+tbl(P.by_conf,en?'By AI confidence':'按 AI 信心');
+  const O=(CS?sfPool(X=>(X.cs||{}).open).filter(b=>b.kind==CSK):BT=='first'?sfPool(X=>X.open_first).filter(phOk):BT=='final'?sfPool(X=>X.open).filter(phOk):null)?.filter(sfOk)||null;
+  if(O)h+=`<div class="sec">${en?'Open virtual bets (upcoming)':'未開賽的模擬注'}${q('status')}${q('odds')}${q('aip')}</div><div class="card">`+(O.length?O.map(b=>`<div class="gl" ${goM(b)} style="grid-template-columns:64px 1fr auto"><span class="small mute" style="line-height:1.25">${md(b.start)}<br>${hm12(b.start)}</span><span>${bn(b,0)} v ${bn(b,1)}${LT(b)}<div class="xs"><b>${en?b.en:b.zh}</b> @ ${b.odds} · AI ${Math.round(b.p*100)}% · ${en?'edge':'優勢'} ${pct(b.edge)}</div></span><span class="tag ai">${en?'open':'待結算'}</span></div>`).join(''):`<div class="empty small">${en?'None — the AI does not currently disagree enough with the odds on any upcoming match.':'暫時沒有：AI 目前對未開賽的比賽，沒有跟賠率差得夠多的判斷。'}</div>`)+'</div>';
+  const LV=(CS?sfPool(X=>(X.cs||{}).live).filter(b=>b.kind==CSK):sfPool(X=>X.live).filter(b=>(b.track||'final')==BT&&phOk(b))).filter(sfOk);
+  if(LV.length)h+=`<div class="sec">${en?'Virtual bets in play':'比賽中的模擬注'}${q('status')}</div><div class="card">`+LV.map(b=>`<div class="gl" ${goM(b)} style="grid-template-columns:64px 1fr auto"><span class="small mute" style="line-height:1.25">${md(b.start)}<br>${hm12(b.start)}</span><span>${bn(b,0)} <b class="num">${b.hs??'–'}-${b.as_??'–'}</b> ${bn(b,1)}${LT(b)}<div class="xs"><b>${en?b.en:b.zh}</b> @ ${b.odds} · AI ${Math.round(b.p*100)}% · ${en?'edge':'優勢'} ${pct(b.edge)}</div></span><span class="tag ai">${b.status=='finished'?(en?'FT · settling':'完場・結算中'):(b.desc&&/half/i.test(b.desc)&&!/1st|2nd/i.test(b.desc)?(en?'HT':'半場'):(en?'LIVE':'進行中'))}</span></div>`).join('')+'</div>';
+  const B=[...(P.bets||[])].reverse();
+  if(B.length)h+=`<div class="sec">${en?'Settled bets':'已結算'}${q('status')}${q('odds')}${q('aip')}${q('clv')}${q('lead')}${q('push')}</div><div class="card">`+B.map(b=>`<div class="gl" ${goM(b)} style="grid-template-columns:64px 1fr auto auto"><span class="small mute" style="line-height:1.25">${md(b.start)}<br>${hm12(b.start)}</span><span>${bn(b,0)} v ${bn(b,1)}${LT(b)}<div class="xs"><b>${en?b.en:b.zh}</b> @ ${b.odds} · AI ${Math.round(b.p*100)}%${b.clv!=null?' · CLV '+pct(b.clv):''}${b.bk?' · '+b.bk:''}${b.lead!=null?(en?' · '+b.lead+'h before':' · 賽前 '+b.lead+' 小時'):''}</div></span><span class="num">${u(b.pnl)}</span><span class="res ${b.win==null?'D':b.win?'W':'L'}">${b.win==null?'–':b.win?'✓':'✗'}</span></div>`).join('')+'</div>';
+  app.innerHTML=h+glAll();
+}
+
+/* ---------- timeline & lineups ---------- */
+const VARZ={penaltyNotAwarded:'不判點球',penaltyAwarded:'判點球',goalAwarded:'進球有效',goalNotAwarded:'進球無效',redCard:'紅牌',noRedCard:'不出紅牌',cardUpgrade:'改判紅牌',mistakenIdentity:'認錯人'};
+const VARE={penaltyNotAwarded:'no penalty',penaltyAwarded:'penalty given',goalAwarded:'goal stands',goalNotAwarded:'goal disallowed',redCard:'red card',noRedCard:'no red card',cardUpgrade:'card upgraded'};
+const RSN={'Foul':'犯規','Argument':'爭拗','Time wasting':'拖延時間','Handball':'手球','Unsporting behaviour':'違反體育精神','Dissent':'不滿判決','Professional foul last man':'最後防線犯規','Simulation':'插水','Off the ball foul':'無球犯規','Entering field of play':'未經許可進場','Persistent fouling':'屢次犯規','Violent conduct':'暴力行為','Denying goal-scoring opportunity':'阻止明顯進球機會','Other':'其他'};
+function tlHtml(g){
+  if(!g.tl||!g.tl.length)return '';
+  const en=LANG=='en',L=[];let htDone=false;
+  const mm=x=>x[0]+(x[1]?'+'+x[1]:'')+"'";
+  const CL={yellow:'y',red:'r',yellowRed:'yr'};
+  for(const x of g.tl){
+    if(!htDone&&x[0]>45){L.push(`<div class="ht">${en?'Half-time':'半場'} ${g.ht[0]}-${g.ht[1]}</div>`);htDone=true;}
+    let t='';
+    if(x[3]=='g')t=`⚽ <b>${esc(x[5]||'')}</b>${x[4]=='penalty'?(en?' (pen)':'（點球）'):x[4]=='ownGoal'?(en?' (OG)':'（烏龍）'):''} <span class="num">${x[7]}</span>${x[6]?`<div class="xs mute">${en?'Assist':'助攻'}: ${esc(x[6])}</div>`:''}`;
+    else if(x[3]=='c')t=`<span class="ic ${CL[x[4]]||'y'}"></span> ${esc(x[5]||'')}${x[6]?`<span class="xs mute"> · ${esc(en?x[6]:(RSN[x[6]]||x[6]))}</span>`:''}`;
+    else if(x[3]=='s')t=`🔄 <span style="color:var(--win)">▲ ${esc(x[5]||'')}</span><div class="xs" style="color:var(--loss)">▼ ${esc(x[6]||'')}${x[4]=='inj'?(en?' (injury)':'（受傷）'):''}</div>`;
+    else if(x[3]=='v')t=`📺 VAR <span class="xs mute">${esc((en?VARE:VARZ)[x[4]]||x[4]||'')} ${esc(x[5]||'')}</span>`;
+    L.push(x[2]=='H'?`<div class="ev"><div class="h">${t}</div><div class="m">${mm(x)}</div><div></div></div>`:`<div class="ev"><div></div><div class="m">${mm(x)}</div><div>${t}</div></div>`);
+  }
+  if(!htDone)L.push(`<div class="ht">${en?'Half-time':'半場'} ${g.ht[0]}-${g.ht[1]}</div>`);
+  return `<details class="more"><summary class="small"><b>⏱️ ${en?'Match timeline':'比賽過程'}</b> <span class="xs mute">${en?'goals · assists · cards · subs':'進球 · 助攻 · 紅黃牌 · 換人'} ▾</span></summary><div class="tl">${L.join('')}</div></details>`;
+}
+/* player name -> Sofascore player page (season stats, ratings, heatmap, injuries, transfers) */
+const mlink=m=>m.id?plink([m.name,0,0,0,0,0,0,m.id,m.sl]):esc(m.name);
+const plink=p=>p[7]?`<a class="pl" href="https://www.sofascore.com/football/player/${encodeURIComponent(p[8]||'player')}/${p[7]}" target="_blank" rel="noopener">${esc(p[0])}</a>`:esc(p[0]);
+function luHtml(g){
+  if(!g.lu)return '';
+  const en=LANG=='en';
+  const rc=r=>r==null?'':`<span class="rt" style="background:${r>=7.5?'#16a34a':r>=6.8?'#65a30d':r>=6.3?'#d97706':'#dc2626'}">${(+r).toFixed(1)}</span>`;
+  const subIn={},subOut={};for(const x of g.tl||[])if(x[3]=='s'){subIn[x[5]]=x[0];subOut[x[6]]=x[0];}
+  const side=(k,c)=>{const S=g.lu[k];if(!S)return '<div></div>';const xi=S.p.filter(p=>!p[3]),bn=S.p.filter(p=>p[3]&&(p[6]||subIn[p[0]]!=null));
+    const row=p=>`<div class="p"><span class="no">${p[1]??''}</span><span>${plink(p)}${p[4]?' (C)':''}${subOut[p[0]]!=null?` <span class="xs" style="color:var(--loss)">▼${subOut[p[0]]}'</span>`:''}${subIn[p[0]]!=null?` <span class="xs" style="color:var(--win)">▲${subIn[p[0]]}'</span>`:''}</span>${rc(p[5])}</div>`;
+    return `<div><div class="row" style="margin-bottom:4px">${badge(c)}<b>${S.f||''}</b></div>${xi.map(row).join('')}${bn.length?`<div class="xs mute" style="margin-top:4px">${en?'Subs used':'替補上場'}</div>`+bn.map(row).join(''):''}</div>`;};
+  return `<details class="more"><summary class="small"><b>👥 ${en?'Line-ups':'陣容'}</b> <span class="xs mute">${en?'XI · subs · ratings':'首發 · 替補 · 評分'} ▾</span></summary><div class="lu" style="margin-top:6px">${side('H',g.home)}${side('A',g.away)}</div><div class="xs mute" style="margin-top:4px">${en?'Ratings from Sofascore. Tap a player for his Sofascore profile.':'評分來自 Sofascore。點球員名字可看他的 Sofascore 資料。'}</div></details>`;
+}
+
+/* ---------- pre-match features ---------- */
+const COMP={'Premier League':['EPL','英超'],'UEFA Champions League':['UCL','歐冠'],'UEFA Europa League':['UEL','歐聯杯'],'UEFA Conference League':['UECL','歐協聯'],'UEFA Europa Conference League':['UECL','歐協聯'],'EFL Cup':['EFL Cup','聯賽杯'],'FA Cup':['FA Cup','足總杯'],'LaLiga':['LaLiga','西甲'],'LaLiga 2':['LaLiga 2','西乙'],'Copa del Rey':['Copa del Rey','國王杯'],'Supercopa de España':['Supercopa','西班牙超級杯']};
+const comp=c=>c?(COMP[c]?COMP[c][LANG=='en'?0:1]:c):'';
+const TIER={'主力':'Key','輪換':'Rotation','替補':'Squad','後備':'Squad','未上陣':'Not played','未出場':'Not played'};
+function featHtml(e){
+  const F=D.feat||{},en=LANG=='en',id=String(e.id);if(e.status==='finished')return '';
+  let h='';const R=F.elo||{};
+  if(R[e.home]){const ep=(F.elo_p||{})[id];const rank=c=>Object.values(R).filter(v=>v>R[c]).length+1;
+    h+=`<div class="small" style="margin-top:4px"><b>Elo</b> <span class="xs mute">${en?'long-term strength':'長期實力評分'}</span>：${nm(e.home)} <b class="num">${R[e.home]}</b> <span class="xs mute">#${rank(e.home)}</span> · ${nm(e.away)} <b class="num">${R[e.away]}</b> <span class="xs mute">#${rank(e.away)}</span>${ep?`<div class="xs mute">${en?'Elo-implied':'Elo 推算'} ${en?'H':'主'}${Math.round(ep[0])}/${en?'D':'平'}${Math.round(ep[1])}/${en?'A':'客'}${Math.round(ep[2])}</div>`:''}</div>`;}
+  const rs=(F.rest||{})[id];
+  if(rs){h+=`<div class="small" style="margin-top:6px"><b>${en?'Schedule':'賽程密度'}</b></div>`;
+    for(const s of ['home','away']){const x=rs[s];if(!x)continue;const warn=x.rest!=null&&x.rest<4;
+      h+=`<div class="xs">${nm(e[s])}：${en?'rest':'休息'} <b style="${warn?'color:var(--loss)':''}">${x.rest??'–'}${en?' days':' 天'}</b>${x.last_comp?` (${en?'last':'上一場'} ${comp(x.last_comp)} v ${nm(x.last_vs)})`:''} · ${en?'14-day games':'14天內'} ${x.games14}${en?'':' 場'}${x.next_days!=null?` · ${en?'next':'下一場'} ${x.next_days}${en?'d':'天後'} ${comp(x.next_comp)}${x.next_comp&&x.next_comp!='Premier League'?' ⚠️':''}`:''}</div>`;}}
+  const ms=(F.missing||{})[id];
+  if(ms&&(ms.home||ms.away)){h+=`<div class="small" style="margin-top:6px"><b>${en?'Absence impact':'缺陣影響'}</b> <span class="xs mute">${en?'(≈ number of regular starters missing)':'（約等於缺了幾個全勤主力）'}</span></div>`;
+    for(const s of ['home','away']){const x=ms[s];if(!x||!x.list.length)continue;
+      const key=x.list.filter(m=>m.tier=='主力'||m.g+m.a>0);
+      h+=`<div class="xs">${nm(e[s])}：<b class="num" style="font-size:14px;${x.impact>=1?'color:var(--loss)':''}">${x.impact}</b> ${x.list.map(m=>`<span style="${m.tier=='主力'?'font-weight:700':''}">${mlink(m)}</span><span class="mute">(${m.type=='missing'?(en?'out':'缺'):(en?'doubt':'疑')}·${en?TIER[m.tier]||m.tier:m.tier}${m.g||m.a?` · ${m.g}${en?'G':'球'} ${m.a}${en?'A':'助'}`:''})</span>`).join('、')}</div>`;}}
+  const O=(F.odds||{})[id];
+  if(O){const f=x=>{try{const [a,b]=String(x).split('/');return (+a/(+b||1)+1).toFixed(2)}catch(e){return '–'}};
+    const first=O.open||(O.hist[0]||[])[1],cur=(O.hist[O.hist.length-1]||[])[1]||first;
+    if(first&&cur){const arrow=(a,b)=>{const x=+f(a),y=+f(b);return y<x-0.02?'<span style="color:var(--win)">▼</span>':y>x+0.02?'<span style="color:var(--loss)">▲</span>':''};
+      h+=`<div class="small" style="margin-top:6px"><b>${en?'Odds movement':'賠率走勢'}</b> <span class="xs mute">${en?'opening → now (▼ = market more confident)':'開盤 → 現在（▼ 代表市場更看好）'}</span></div>
+      <div class="xs">${['1','X','2'].map((k,i)=>`${[en?'Home':'主勝',en?'Draw':'平',en?'Away':'客勝'][i]} ${f(first[k])} → <b>${f(cur[k])}</b>${arrow(first[k],cur[k])}`).join(' · ')}</div>`;}}
+  return h;
+}
+load().catch(e=>{app.innerHTML='<div class="card empty">載入失敗：'+e+'</div>'});
+</script>
+</body>
+</html>

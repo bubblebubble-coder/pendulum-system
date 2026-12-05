@@ -76,7 +76,7 @@ ul.reasons{margin:6px 0;padding-left:18px}ul.reasons li{margin:3px 0}
 .gl{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
 .gl:last-child{border-bottom:0}
 .res{width:22px;height:22px;border-radius:6px;color:#fff;font:700 12px "Saira Condensed";display:flex;align-items:center;justify-content:center}
-.bars .b{display:grid;grid-template-columns:22px 92px 1fr 44px;gap:6px;align-items:center;margin:5px 0;font-size:13px}
+.bars .b{display:grid;grid-template-columns:22px 92px 1fr 62px;gap:6px;align-items:center;margin:5px 0;font-size:13px}
 .bars .tr{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--acc);border-radius:5px}
 .bars .hl{font-weight:700;color:var(--acc)}
 .big{font:700 32px "Saira Condensed"}
@@ -145,13 +145,13 @@ const RX=[[/第\s*(\d+)\s*輪/g,'Round $1'],[/第\s*(\d+)\s*位/g,'#$1'],[/AI �
  [/入(\d+) 失(\d+)/g,'GF $1 · GA $2'],[/(\d+) 分(?!鐘)/g,'$1 pts'],[/(\d+) 場 · 已完場 (\d+)/g,'$1 matches · $2 finished'],[/已完場 (\d+) 場的 AI 最後一版預測/g,'Final AI prediction for $1 finished matches'],
  [/主(\d+)\/[和平](\d+)\/客(\d+)/g,'H$1/D$2/A$3'],[/主(\d+)% [和平](\d+)% 客(\d+)%/g,'H$1% D$2% A$3%'],[/角([\d.]+)→/g,'Corners $1→'],
  [/半場形勢：主領先 (\d+)% · 平局 (\d+)% · 客領先 (\d+)%/g,'Half-time: home ahead $1% · level $2% · away ahead $3%'],[/^主 vs /,'H vs '],[/^客 vs /,'A vs '],
- [/每場平均 · /g,'Per match · '],[/半場 (\d+)-(\d+)/g,'HT $1-$2'],[/預測 (\d+-\d+)/g,'Pred. $1']];
+ [/每場平均 · /g,'Per match · '],[/^([\d.]+\/)?(\d+)場$/,'$1$2 gp'],[/半場 (\d+)-(\d+)/g,'HT $1-$2'],[/預測 (\d+-\d+)/g,'Pred. $1']];
 const PH=[['綠線：前八名直接進16強 · 黃線：9-24名打淘汰附加賽 · 紅線：25名起出局。點球隊看詳情。','Green: top 8 go straight to the last 16 · Amber: 9th-24th play the knockout play-off · Red: 25th and below are out. Tap a team for details.'],[' 次回合',' 2nd leg'],[' 首回合',' 1st leg'],['淘汰附加賽','KO play-off'],['16強','Round of 16'],['8強','Quarter-finals'],['4強','Semi-finals'],['決賽','Final'],['聯賽階段','League phase '],['爭前八（直接進16強）','Top-8 race (direct to last 16)'],['爭附加賽席位','Play-off spot race'],['出局邊緣','Elimination danger'],['基本出局','All but out'],['已穩進附加賽','Play-off spot secure'],['所有預測只供參考，單場波動很大，不構成投注建議。時間為馬來西亞時間。AI 預測於本週第一場開賽前 1 小時發佈，之後每 12 小時及每場賽前 1 小時、30 分鐘檢查，有新資訊才修正；賽前 30 分鐘後如賠率大幅變動或首發有變，會再檢查一次。',"Predictions are for reference only, not betting advice. Times are Malaysia time (UTC+8). AI predictions are published 1 hour before the round's first match, then rechecked every 12 hours and 60 and 30 minutes before each kickoff; they change only when new information appears. After T-30, a big odds swing or line-up change triggers one more check."],
  ['還沒有完場的 AI 預測。第一批預測完場後，這裏會統計命中率。','No finished matches with AI predictions yet. Hit rates will appear here once the first predicted matches finish.'],
  ['藍線：前四（歐冠資格）· 紅線：降級區。點球隊看詳情。','Blue: top 4 (Champions League) · Red: relegation zone. Tap a team for details.'],
  ['AI 預測未出（將於本週第一場開賽前 1 小時發佈）· 統計基準 ',"AI prediction pending (published 1h before the round's first match) · Baseline "],
  ['統計基準（賠率＋本季數據）：','Baseline (odds + season data): '],['；只用本季數據：','; season data only: '],
- ['（括號為 20 隊排名）','(rank of 20)'],['（馬來西亞時間）',' (MYT)'],['比賽結果（新→舊）','Results (newest first)'],['：已檢查，維持預測',': checked, no change'],
+ ['右邊小字：總數／已賽場數','Small print: total / games played'],['（括號為 20 隊排名）','(rank of 20)'],['（馬來西亞時間）',' (MYT)'],['比賽結果（新→舊）','Results (newest first)'],['：已檢查，維持預測',': checked, no change'],
  ['半場領先/平/落後','HT lead/level/behind'],['大小2.5命中','O/U 2.5 hit'],['上半角球誤差','1H corners error'],['全場角球誤差','FT corners error'],['黃牌誤差','Yellows error'],['犯規誤差','Fouls error'],
  ['比分在前三','Score in top 3'],['比分全中','Exact score'],['勝負命中','Result hit'],['勝負中','Result ✓'],['勝負錯','Result ✗'],['本季每場平均','Per-match averages'],
  ['傷停／首發','Injuries / lineup'],['首發已公佈','XI confirmed'],['首發未公佈','XI not confirmed'],['預測紀錄','Prediction history'],['本版改動：','Changes: '],['下次注意：','Next time: '],
@@ -163,7 +163,7 @@ const PH=[['綠線：前八名直接進16強 · 黃線：9-24名打淘汰附加�
  ['下一場','Next match'],['控球%','Poss %'],['控球','Poss'],['射門','Shots'],['射正','On target'],['越位','Offsides'],['紅牌','Reds'],
  ['裁判：','Referee: '],['裁判','Referee'],['查於','checked'],['首發','XI'],['半場','HT'],['完場','FT'],['進行中','LIVE'],['延期','Postponed'],['主勝','Home'],['客勝','Away'],['大2.5','O2.5'],
  ['角球','Corners'],['黃牌','Yellows'],['犯規','Fouls'],['進球','Goals'],['失球','Conceded'],['信心','Conf.'],['比分','Score'],['實際','Actual'],['近況','Form'],['得失','GD'],['球隊','Team']];
-const EXACT={'平':'Draw','和':'Draw','賽':'P','勝':'W','負':'L','分':'Pts','#':'#'};
+const EXACT={'平':'Draw','和':'Draw','賽':'P','進':'GF','失':'GA','勝':'W','負':'L','分':'Pts','#':'#'};
 function i18n(){
   if(LANG!='en')return;
   const w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT);let n;
@@ -356,9 +356,9 @@ function vWeek(r){
 /* ---------- table ---------- */
 function formOf(c,n=5){return D.games.filter(g=>g.home==c||g.away==c).slice(-n).map(g=>{const h=g.home==c;const a=h?g.ft[0]:g.ft[1],b=h?g.ft[1]:g.ft[0];return a>b?'W':a==b?'D':'L'})}
 function vTable(){
-  let h=`<div class="card"><table class="tbl"><tr><th>#</th><th style="text-align:left">球隊</th><th>賽</th><th>勝</th><th>平</th><th>負</th><th>得失</th><th>分</th><th>近況</th></tr>`;
+  let h=`<div class="card"><table class="tbl"><tr><th>#</th><th style="text-align:left">球隊</th><th>賽</th><th>勝</th><th>平</th><th>負</th><th>進</th><th>失</th><th>得失</th><th>分</th><th>近況</th></tr>`;
   for(const r of D.standings){const z=LGI.cup?(r.pos<=8?'zone-ko':r.pos<=24?'zone-po':'zone-rel'):r.pos<=4?'zone-cl':r.pos>=18?'zone-rel':'';
-    h+=`<tr class="${z}"><td>${r.pos}</td><td class="tn"><a href="#team/${r.team}" style="color:inherit;text-decoration:none" class="row">${badge(r.team)}${nm(r.team)}</a></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td><td><b>${r.pts}</b></td><td><span class="dots">${formOf(r.team).map(x=>`<i class="${x}"></i>`).join('')}</span></td></tr>`;}
+    h+=`<tr class="${z}"><td>${r.pos}</td><td class="tn"><a href="#team/${r.team}" style="color:inherit;text-decoration:none" class="row">${badge(r.team)}${nm(r.team)}</a></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td><td><b>${r.pts}</b></td><td><span class="dots">${formOf(r.team).map(x=>`<i class="${x}"></i>`).join('')}</span></td></tr>`;}
   app.innerHTML=h+`</table></div><div class="note">${LGI.cup?'綠線：前八名直接進16強 · 黃線：9-24名打淘汰附加賽 · 紅線：25名起出局。點球隊看詳情。':'藍線：前四（歐冠資格）· 紅線：降級區。點球隊看詳情。'}</div>`;
 }
 
@@ -399,10 +399,11 @@ function vRank(){
   const cur=M.find(m=>m[0]+m[1]==rkKey)||M[0];
   let h=`<div class="chips">${M.map(m=>`<span class="chip ${m==cur?'on':''}" onclick="rkKey='${m[0]+m[1]}';vRank();i18n()">${m[2]}</span>`).join('')}</div>`;
   let vals;
-  if(cur[0]=='xg'||cur[0]=='poss'){vals=Object.keys(D.teams).map(c=>{const gs=D.games.filter(g=>g.home==c||g.away==c);return [c,gs.reduce((t,g)=>t+(+(g.home==c?g[cur[0]][0]:g[cur[0]][1])||0),0)/Math.max(gs.length,1)]})}
-  else vals=Object.keys(D.teams).map(c=>[c,per(c,cur[0],cur[1])]);
+  if(cur[0]=='xg'||cur[0]=='poss'){vals=Object.keys(D.teams).map(c=>{const gs=D.games.filter(g=>g.home==c||g.away==c);const tot=gs.reduce((t,g)=>t+(+(g.home==c?g[cur[0]][0]:g[cur[0]][1])||0),0);return [c,tot/Math.max(gs.length,1),cur[0]=='poss'?null:tot,gs.length]})}
+  else vals=Object.keys(D.teams).map(c=>{const t=D.teams[c]||{},a=t[cur[0]]||[];return [c,per(c,cur[0],cur[1]),a[cur[1]],a[2]||0]});
+  const tf=x=>x==null?'':(Math.round(x*100)/100)+'/';
   vals.sort((a,b)=>b[1]-a[1]);const mx=vals[0][1]||1;
-  h+=`<div class="card pad bars"><div class="small mute" style="margin-bottom:6px">每場平均 · ${cur[2]}</div>`+vals.map(([c,v],i)=>`<a class="b" href="#team/${c}" style="color:inherit;text-decoration:none"><span class="num mute">${i+1}</span><span>${nm(c)}</span><span class="tr"><i style="width:${100*v/mx}%"></i></span><span class="num" style="text-align:right">${f1(v)}</span></a>`).join('')+'</div>';
+  h+=`<div class="card pad bars"><div class="small mute" style="margin-bottom:6px">每場平均 · ${cur[2]}<br><span class="xs">右邊小字：總數／已賽場數</span></div>`+vals.map(([c,v,tot,n],i)=>`<a class="b" href="#team/${c}" style="color:inherit;text-decoration:none"><span class="num mute">${i+1}</span><span>${nm(c)}</span><span class="tr"><i style="width:${100*v/mx}%"></i></span><span class="num" style="text-align:right;line-height:1.1">${f1(v)}<br><span class="xs mute">${tf(tot)}${n}場</span></span></a>`).join('')+'</div>';
   app.innerHTML=h;
 }
 
