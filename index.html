@@ -655,7 +655,10 @@ function vM(id){const e=D.fixtures.find(x=>x.id==id);vWeek(e?e.round:undefined);
     const hd=document.querySelector('header');c.style.scrollMarginTop=((hd&&getComputedStyle(hd).position!='static'?hd.offsetHeight:0)+8)+'px';c.scrollIntoView({block:'start'});c.style.outline='2px solid var(--acc)';setTimeout(()=>c.style.outline='',2500)},60)}
 const MODEL_={round:['first prediction','首次預測'],check:['12-hour check','12小時檢查'],pre60:['1 h before','賽前60分鐘'],pre30:['30 min before','賽前30分鐘'],late:['late change','突發變動'],manual:['manual update','手動更新'],ht:['half-time','半場']};
 // when was this virtual bet placed / when did it appear (user request 2026-12-15)
-function whenT(b,tr,en){const t=tr=='final'?(b.since||b.ts):b.ts;if(!t)return '';const m=MODEL_[b.mode]||null,ml=m?(en?m[0]:m[1]):'';
+// final-track bet identical to the first bet (same match, pick, odds) -> say so instead of 'appeared' (user request 2026-12-15)
+function sameFirst(b){const k=b.id+'|'+b.zh+'|'+b.odds;return sfPool(X=>[...(((X.tracks||{}).first||{}).bets||[]),...(X.open_first||[])]).some(f=>f.id+'|'+f.zh+'|'+f.odds==k)}
+function whenT(b,tr,en){if(tr=='final'&&sameFirst(b))return `<div class="xs mute">🕒 ${en?'【Same as first bet】':'【和首注相同】'}${b.ts?(en?' · last confirmed ':' · 最後確認 ')+md(b.ts)+' '+hm12(b.ts)+((MODEL_[b.mode]||0)?'（'+MODEL_[b.mode][en?0:1]+'）':''):''}</div>`;
+  const t=tr=='final'?(b.since||b.ts):b.ts;if(!t)return '';const m=MODEL_[b.mode]||null,ml=m?(en?m[0]:m[1]):'';
   const lab=tr=='first'?(en?'First bet placed':'首注時間'):tr=='final'?(en?'Appeared':'臨時注出現'):tr=='ht'?(en?'Bet at half-time':'半場下注'):tr=='direct'?(en?'Prediction used':'採用的預測'):(en?'Placed':'下注時間');
   const extra=tr=='final'&&b.since&&b.ts&&b.ts-b.since>60?(en?' · last confirmed ':' · 最後確認 ')+md(b.ts)+' '+hm12(b.ts):'';
   return `<div class="xs mute">🕒 ${lab} ${md(t)} ${hm12(t)}${ml?'（'+ml+'）':''}${extra}</div>`}
