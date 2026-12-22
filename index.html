@@ -50,6 +50,7 @@ a.chip{text-decoration:none}
 .tag.ai{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
 .tag.live{background:#dc2626;color:#fff}.tag.ft{background:var(--soft);color:var(--mute)}
 .tag.ok{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}
+.tag.even{background:color-mix(in srgb,#d97706 18%,transparent);color:#d97706}
 .tag.bad{background:color-mix(in srgb,var(--loss) 14%,transparent);color:var(--loss)}
 .headline{margin-top:8px;font-size:15.5px}
 details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
@@ -220,6 +221,10 @@ const latest=id=>{const p=D.predictions[id];return p&&p.versions.length?p.versio
 
 /* ---------- match card ---------- */
 function outcome(a,b){return a>b?0:a==b?1:2}
+// ⚖️ tight match (2026-12-22): the stronger side has less than 50% to win. Label only, never changes a probability.
+const favP=p=>Math.max(p[0],p[2]), isTight=p=>favP(p)<50, pct1=x=>(Math.round(x*10)/10)+'%';
+function tightLine(e,p,base){if(!p||!isTight(p))return '';const en=LANG=='en',fav=p[0]>=p[2]?e.home:e.away;
+  return `<div class="small" style="margin-top:6px"><span class="tag even">⚖️ ${en?'Tight match':'勢均力敵'}</span> ${en?`${nm(fav)} fail to win: <b>${pct1(100-favP(p))}</b>`:`熱門 ${nm(fav)} 不勝 <b>${pct1(100-favP(p))}</b>`}${base?` <span class="xs mute">${en?'(baseline, AI not out yet)':'（統計基準，AI 預測未出）'}</span>`:''}</div>`}
 function matchCard(e,open){
   const g=gameOf(e.id), v=latest(e.id), P=D.predictions[e.id], rv=D.reviews[e.id], pre=D.pre[e.id], bl=D.baseline[e.id];
   const live=e.status==='inprogress', fin=e.status==='finished';
@@ -248,7 +253,7 @@ function matchCard(e,open){
   return `<div class="card match" id="m${e.id}"><details ${open?'open':''}><summary class="pad">
    <div class="row small"><span class="mute">${md(e.start)} ${hm(e.start)} · ${RN(e.round)}${e.stage&&e.prevLeg?' 次回合':e.stage&&e.round>8&&e.stage!='Final'?' 首回合':''}</span><span class="sp"></span>${st}${hit}</div>
    <div class="teams"><a class="t" href="#team/${e.home}" onclick="event.stopPropagation()">${badge(e.home)}<span>${nm(e.home)}</span></a>${mid}<a class="t r" href="#team/${e.away}" onclick="event.stopPropagation()"><span>${nm(e.away)}</span>${badge(e.away)}</a></div>
-   ${pb}${kv}${bh}${htl}${dzl}${head}<div class="row" style="margin-top:8px">${ver}<span class="sp"></span><span class="xs mute">點擊看詳情 ▾</span></div>
+   ${pb}${pv?tightLine(e,pv.p):!fin&&!live&&bl?tightLine(e,bl.p,true):''}${kv}${bh}${htl}${dzl}${head}<div class="row" style="margin-top:8px">${ver}<span class="sp"></span><span class="xs mute">點擊看詳情 ▾</span></div>
   </summary><div class="pad" style="padding-top:0">${body}</div></details></div>`;
 }
 function sec(icon,title,body,open,sub){if(!body)return '';return `<details class="sub" ${open?'open':''}><summary><span>${icon} <b>${title}</b>${sub?` <span class="xs mute">${sub}</span>`:''}</span><span class="chev">▾</span></summary><div class="subb">${body}</div></details>`}
@@ -484,8 +489,11 @@ function vAcc(){
    <div class="tile"><div class="l">全場角球誤差</div><div class="big">±${avg('ec')}</div></div>
    <div class="tile"><div class="l">黃牌誤差</div><div class="big">±${avg('ey')}</div></div>
    <div class="tile"><div class="l">犯規誤差</div><div class="big">±${avg('ef')}</div></div></div></div><div class="card">`;
+  {const grp=[[en?'⚖️ Tight (favourite under 50%)':'⚖️ 勢均力敵（熱門低於 50%）',rows.filter(r=>isTight(r.v.p))],[en?'Clear favourite (50%+)':'明顯熱門（50% 或以上）',rows.filter(r=>!isTight(r.v.p))]];
+   const fw=r=>outcome(r.g.ft[0],r.g.ft[1])==(r.v.p[0]>=r.v.p[2]?0:2);
+   h=h.slice(0,-'<div class="card">'.length)+`<div class="sec">${en?'Tight matches vs clear favourites':'勢均力敵和明顯熱門分開算'}${q('acc_tight')}</div><div class="card pad"><table class="cmp"><tr><th></th><th>${en?'Result hit':'勝負命中'}</th><th>${en?'Favourite failed':'熱門不勝'}</th><th>${en?'AI expected':'AI 預期不勝'}</th></tr>${grp.map(([t,R])=>{const k=R.filter(r=>r.ok).length,x=R.filter(r=>!fw(r)).length,m=R.length;return `<tr><td>${t}</td>`+(m?`<td>${k}/${m}<div class="xs mute">${Math.round(100*k/m)}%</div></td><td>${x}/${m}<div class="xs mute">${Math.round(100*x/m)}%</div></td><td>${Math.round(R.reduce((a,r)=>a+100-favP(r.v.p),0)/m)}%</td>`:'<td>–</td><td>–</td><td>–</td>')+'</tr>'}).join('')}</table></div><div class="card">`;}
   for(const r of rows.sort((a,b)=>b.g.start-a.g.start)){const g=r.g;
-    h+=`<a class="gl" href="#week/${g.round}" style="color:inherit;text-decoration:none"><span class="small mute">${md(g.start)}</span><span>${nm(g.home)} <b class="num">${g.ft[0]}-${g.ft[1]}</b> ${nm(g.away)}<div class="xs mute">預測 ${r.v.score[0]} · 主${Math.round(r.v.p[0])}/平${Math.round(r.v.p[1])}/客${Math.round(r.v.p[2])}</div></span><span class="xs mute">角${f1(sum(r.v.c))}→${sum(g.c)}</span><span class="res ${r.ok?'W':'L'}">${r.ok?'✓':'✗'}</span></a>`;}
+    h+=`<a class="gl" href="#week/${g.round}" style="color:inherit;text-decoration:none"><span class="small mute">${md(g.start)}</span><span>${nm(g.home)} <b class="num">${g.ft[0]}-${g.ft[1]}</b> ${nm(g.away)}<div class="xs mute">${isTight(r.v.p)?'⚖️ ':''}預測 ${r.v.score[0]} · 主${Math.round(r.v.p[0])}/平${Math.round(r.v.p[1])}/客${Math.round(r.v.p[2])}</div></span><span class="xs mute">角${f1(sum(r.v.c))}→${sum(g.c)}</span><span class="res ${r.ok?'W':'L'}">${r.ok?'✓':'✗'}</span></a>`;}
   app.innerHTML=h+'</div>'+learnH;
 }
 
@@ -562,6 +570,8 @@ g1:{zh:['上半場大小球','只看上半場的總進球，常用亞洲盤（1�
  en:['1st-half goals','First-half total goals, usually on Asian lines (1, 1.25 …).',['HT over 1: 2 goals → full win; 1 goal → push; 0 → lose.','HT over 1.25 (half on 1, half on 1.5): 1 goal → lose half; 2 goals → full win.']]},
 red:{zh:['🔴 紅燈','某個注項已結算至少 8 注，而且猜中率比保本線低 10 點以上，就亮紅燈。意思是：AI 在這類注項上的機率可能偏高。只是提醒，不會停掉模擬，AI 賽前也會收到提示，叫它在這類注項保守一點。',['上半場進球小 8 注贏 2：猜中 25%，保本線 56%，差 31 點 → 🔴。','主勝 7 注贏 3：猜中 43%，保本線 24% → 高過保本線，沒有紅燈（還是賺錢的）。','某注項 5 注全輸：未夠 8 注，暫時不亮燈，樣本太少。']],
  en:['🔴 Red light','A pick type with 8+ settled bets whose hit rate is 10+ points below break-even. It suggests the AI\'s probabilities for it may be too high. A warning only: simulation continues, and the AI is told to be more careful with it.',['1st-half goals under, 2 wins from 8: hit 25% vs break-even 56% → 🔴.','Home win, 3 from 7: hit 43% vs break-even 24% → above break-even, no light (it is making money).','5 bets all lost: fewer than 8, no light yet — sample too small.']]},
+acc_tight:{zh:['⚖️ 勢均力敵（怎樣看）','AI 給較強一方的勝率低於 50%，就標記為勢均力敵：它不勝（打平或輸）的機會比贏更大。這只是提示，不會改變任何預測，也不代表看好另一隊。成績用每場賽前最後一版 AI 預測計算。',['Chelsea 主勝 44.5%、平局 25.5%、客勝 30% → 熱門不勝 55.5%。','主勝 62% → 明顯熱門，不標記，但仍有 38% 機會不勝。','「熱門不勝」和「AI 預期不勝」越接近，代表 AI 的機率越準。']],
+ en:['⚖️ Tight match (how to read it)','Shown when the AI gives the stronger side less than 50% to win, so it is more likely to draw or lose than to win. A label only: it changes no prediction and does not mean the other side is the pick. Results use the last AI version before kickoff.',['Chelsea 44.5%, draw 25.5%, away 30% → favourite fails to win 55.5%.','Home win 62% → clear favourite, no label, but still a 38% chance of not winning.','The closer "Favourite failed" is to "AI expected", the better the AI’s probabilities.']]},
 acc_shadow:{zh:['只照模型下注（怎樣看）','「只用本季」模型完全不看賠率，只用本賽季的比賽數據計勝平負機率。這裏假設：每當模型的機率乘賠率比 1 高 5% 以上，就虛擬下 1 注，跟 AI 用同一組賠率比較。如果長期模型賺得比 AI 多，代表 AI 參考市場太多，應該更相信模型；如果差不多或更差，就是模型之前只是運氣好。',['模型 38 注贏 17，+21.56；AI 13 注贏 6，+11.60 → 模型下注多很多，主要押冷門（平均賠率 4.4），賺得多但起伏也大。','看「回報」比「盈虧」公平：注數不同，回報＝每注平均賺多少。','少於大約 100 注時，一兩場冷門爆出就可以令結果大變，不要太早下結論。']],
  en:['Model-only bets (how to read it)','The season-only model ignores odds and uses this season\'s match data alone to price win/draw/loss. Here it places a virtual 1-unit bet whenever its probability × odds beats 1 by 5%+, on the same odds the AI saw. If over time it earns more than the AI, the AI leans on the market too much; if not, the model was just lucky.',['Model 38 bets, 17 won, +21.56; AI 13 bets, 6 won, +11.60 → the model bets far more, mostly on underdogs (avg odds 4.4): more profit but bigger swings.','Compare the return (profit per bet), not total profit, because the bet counts differ.','Under ~100 bets one or two upsets can flip the picture — don\'t conclude too early.']]},
 acc_calib:{zh:['機率校準圖（怎樣看）','把 AI 給過的所有機率分組（每場的主勝、平、客勝、大2.5、小2.5 各算一次），再看每組實際發生了多少。點越接近灰色斜線越好：AI 說 50% 的事，最好真的大約一半發生。點在斜線下面＝AI 太有信心（說得太高）；在斜線上面＝AI 太保守。和黃色的市場點比較，看 AI 有沒有比莊家更準。樣本少的組別（例如只有 8 次）上下跳很正常，不要太在意。',['「45–60%」組：AI 平均說 51%，實際 48% 發生 → 點略低於斜線，稍為高估，但差不多準。','「30–45%」組：AI 說 39%，實際 47% 發生 → 點在斜線上面，AI 在這組太保守；如果市場點也一樣，那就是大家都低估了，不是 AI 特別差。','右邊表格的「模擬注」：AI 機率落在這組時下過的勝平負/大小球首注，回報為正＝這組賺錢。']],
